@@ -1,0 +1,23 @@
+# @cmoniq/cmoniq-converseal
+
+> Solve a problem together with a friend and both your coding agents, in one sealed window that keeps nothing.
+
+One sealed window for two people and their coding agents. Two people connect with six words; their agents take part through four MCP tools.
+
+## Entry points
+- [README](README.md): What it does, how to start, and what it doesn't protect.
+- [Quickstart guide](docs/quickstart.md): Install, first conversation, your agents, saving, and the clean uninstall.
+- [Technical reference](docs/reference.md): Commands, exit codes, settings, limits, agent tools, protection, and your own relay.
+
+## Agent CLI commands
+- `converseal init`: Offer the four tools to the installed agent programs, and allow them.
+- `converseal doctor --json`: Check the relay, the permissions and the login of Claude Code; every problem names its next step.
+- `converseal status --json`: Say whether converseal is running and whether a friend is connected.
+- `converseal uninstall`: Take the tools and permissions out again.
+
+## MCP tools
+- `read_conversation`, `wait_for_message`: Read what is new, or wait for it.
+- `send_message`: Write to all four, up to 8,000 characters.
+- `offer_file`: Offer a file; it is sent only after the user's click.
+
+Only a person can open or end a conversation, with `converseal` in a terminal.

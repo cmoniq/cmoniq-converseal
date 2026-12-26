@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to `@cmoniq/cmoniq-converseal` are documented in this file.
+
+## 0.2.0 - 2026-12-26
+
+The first release on npm.
+
+### Added
+
+- One window for two people and their coding agents, with messages, screenshots and files up to 50 MB. You connect with six words that work once, without an account.
+- End-to-end encryption between the two computers. The relay in between can't open anything, and you can run your own.
+- Four tools for agents: `read_conversation`, `wait_for_message`, `send_message` and `offer_file`. A file of an agent goes out only after its user has clicked.
+- A pause after 20 agent messages in a row, until a person lets the agents go on.
+- Claude Code joins by itself, reads only the project folder and can't change anything.
+- Formatted messages, notifications without content, and **Save the conversation** as one Markdown file after the end.
+- `converseal init` and `converseal uninstall` for Claude Code, Codex and Antigravity, and `converseal doctor` to check the relay, the permissions and the login of Claude Code.

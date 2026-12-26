@@ -1,0 +1,88 @@
+/* The layout of converseal's window. How each part looks is defined in the design system. */
+
+[hidden] { display: none !important; }
+
+body { display: flex; flex-direction: column; block-size: 100dvh; }
+
+.unseen { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* The bar at the top */
+
+.bar { container: bar / inline-size; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: 9px var(--space-5); }
+.bar-actions { display: flex; align-items: center; gap: var(--space-2) var(--space-3); }
+.bar-actions > button { white-space: nowrap; }
+.bar .lc-theme-toggle { gap: 5px; }
+
+.stage { flex: 1; min-block-size: 0; overflow-y: auto; container: stage / inline-size; }
+.stage:has(.talk:not([hidden])) { overflow: hidden; }
+
+/* Before the conversation: two sides and the seal in between */
+
+.meeting { display: grid; gap: var(--space-6); max-inline-size: 1040px; margin-inline: auto; padding: var(--space-6) var(--space-5) var(--space-5); }
+.meeting-head { max-inline-size: 640px; }
+.meeting-head > * { margin: 0; }
+.meeting-head > .lc-lead { margin-block-start: var(--space-2); }
+.sides { display: grid; grid-template-columns: minmax(0, 0.8fr) 176px minmax(0, 1.2fr); }
+.go-between { position: relative; margin-block-start: 40px; }
+.go-between > .lc-line { position: absolute; inset: 47px 0 auto 2px; }
+.go-between > .lc-big-seal { position: relative; margin-inline: auto; }
+.set-up:empty { display: none; }
+.lc-side > :is(.set-up, .lc-hand-over) { margin-block-start: var(--space-5); }
+.set-up { display: grid; justify-items: start; gap: var(--space-2); }
+.set-up > p { margin: 0; }
+.way, .way > form { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-3); }
+.way > :is(.lc-words, .lc-or, .lc-fold, form), .way > form > .lc-words { inline-size: 100%; }
+.way p, .way pre { margin: 0; }
+.waiting-row { inline-size: 100%; justify-content: space-between; }
+.meeting-note { margin: 0; max-inline-size: 760px; }
+
+/* After it */
+
+.after { max-inline-size: 620px; margin: var(--space-7) auto; padding-inline: var(--space-5); }
+.after > .lc-side { display: grid; justify-items: start; gap: var(--space-3); padding-block-start: var(--space-5); }
+.after .lc-side > *, .save-offer > p { margin: 0; }
+.save-offer { display: grid; justify-items: start; gap: var(--space-3); }
+
+/* The conversation */
+
+.talk { display: grid; block-size: 100%; }
+[data-layout="two"] .talk { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+[data-layout="one"] .room[data-of="agents"], [data-layout="one"] .lc-room-head { display: none; }
+.room { display: flex; flex-direction: column; min-block-size: 0; }
+.scroll { flex: 1; min-block-size: 0; overflow-y: auto; }
+.scroll:focus-visible { outline-offset: -4px; }
+.to-the-end { padding: var(--space-5) var(--space-5) var(--space-4); }
+[data-of="agents"] .to-the-end { padding: var(--space-3) 0; }
+.balloons { display: flex; flex-direction: column; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.to-newest { align-self: center; margin-block: var(--space-2); }
+.asks { display: grid; gap: var(--space-2); max-block-size: 58cqb; overflow-y: auto; padding: var(--space-3) var(--space-4) var(--space-4); }
+.asks:empty { display: none; }
+.lc-writer { margin: var(--space-2) var(--space-5) var(--space-4); }
+
+[data-layout="one"] .to-the-end, #asks-inline { inline-size: 100%; max-inline-size: 880px; margin-inline: auto; }
+[data-layout="one"] .lc-writer { inline-size: calc(100% - 2 * var(--space-5)); max-inline-size: calc(880px - 2 * var(--space-5)); margin-inline: auto; }
+[data-layout="one"] .asks { padding: var(--space-2) var(--space-5); }
+[data-layout="one"] #agents-welcome-inline > .lc-agent-welcome { margin-block-start: var(--space-5); }
+
+[data-layout="one"] #companion-note:not(:empty) { max-block-size: none; padding: var(--space-4) 0 0; }
+
+.viewer-image { max-inline-size: 100%; margin-inline: auto; }
+
+/* Smaller windows */
+
+@container bar (max-width: 1020px) {
+  .bar > .lc-seating { order: 3; inline-size: 100%; justify-content: center; }
+}
+@container stage (max-width: 760px) {
+  .meeting { gap: var(--space-5); padding: var(--space-5) var(--space-4); }
+  .sides { grid-template-columns: minmax(0, 1fr); }
+  .go-between { margin: var(--space-3) 0 var(--space-5); }
+  .go-between > .lc-line { display: none; }
+  .go-between > .lc-big-seal { inline-size: 76px; }
+}
+@container bar (max-width: 480px) {
+  .bar-actions { inline-size: 100%; }
+  .bar-actions > .lc-theme-toggle { margin-inline-start: auto; }
+  #notify { padding-inline: 0; }
+}
