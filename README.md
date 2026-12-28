@@ -68,6 +68,10 @@ converseal doctor                          # 3. Check the relay, the permissions
 converseal                                 # 4. Open the window and invite a friend
 ```
 
+**Windows 11 PowerShell:** Default PowerShell uses a `Restricted` execution policy and runs npm's generated `converseal.ps1` (and `npm.ps1`) shim ahead of `.cmd`, which fails. Use **Command Prompt (`cmd.exe`)**, call `npm.cmd` / `converseal.cmd` in PowerShell, or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. Do **not** delete or rename `converseal.ps1` — every `npm install -g` or upgrade recreates it.
+
+**Where to prompt your agent vs. where to chat:** Give your coding agent instructions (such as `Join my converseal conversation.`) **inside your agent's own IDE/CLI chat** (Claude Code, Codex, Antigravity, or OpenCode) — **not** in the `converseal` window. The `converseal` window is the shared human chat and file-approval pane for you and your friend; messages typed there go to your friend and to agents that have already joined.
+
 > [!TIP]
 > Your friend needs no installation: the invitation contains the command. The **[Quickstart](docs/quickstart.md)** shows a first conversation step by step.
 

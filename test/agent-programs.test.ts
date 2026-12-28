@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path"
 import { test } from "node:test"
 import { AgentPrograms } from "../src/agent-programs.js"
+import { writeInvitation } from "../src/invitation.js"
 import { makeStartCommand } from "../src/run-cli.js"
 import { removeFromAgents, setUpAgents } from "../src/set-up-agents.js"
 import { DEFAULT_RELAY } from "../src/settings.js"
@@ -83,4 +84,8 @@ test("the invitation names a command that works for the friend", () => {
   assert.deepEqual(makeStartCommand({ ...manifest, private: true }, relay), { command: "converseal", needsPackageFile: true })
   assert.deepEqual(makeStartCommand(manifest, relay), { command: "npx --yes @cmoniq/cmoniq-converseal@0.2.0", needsPackageFile: false })
   assert.equal(makeStartCommand(manifest, new URL("wss://relay.example")).command, "npx --yes @cmoniq/cmoniq-converseal@0.2.0 --relay wss://relay.example/")
+  const invite = writeInvitation("acid acme acre acts afar aged", makeStartCommand(manifest, relay))
+  assert.ok(invite.includes('npx.cmd --yes @cmoniq/cmoniq-converseal@0.2.0'), invite)
+  assert.ok(invite.includes("Restricted execution policy"), invite)
+  assert.ok(invite.includes("do not delete or rename .ps1"), invite)
 })

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { accessSync, constants } from "node:fs"
+import { accessSync, constants, mkdirSync } from "node:fs"
 import { delimiter, isAbsolute, join } from "node:path"
 import { after, before, type TestContext } from "node:test"
 import { chromium, type Browser, type Page } from "playwright-core"
@@ -47,7 +47,17 @@ export function openRoom(): Room {
   const room = { folder: makeTestFolder() } as Room
   before(async () => {
     room.relay = await startStandInRelay()
-    if (executablePath) room.browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] })
+    if (executablePath) {
+      const xdgConfigHome = join(room.folder, "xdg-config")
+      const xdgCacheHome = join(room.folder, "xdg-cache")
+      mkdirSync(xdgConfigHome, { recursive: true })
+      mkdirSync(xdgCacheHome, { recursive: true })
+      room.browser = await chromium.launch({
+        executablePath,
+        args: ["--no-sandbox", "--disable-crash-reporter"],
+        env: { ...process.env, HOME: room.folder, XDG_CONFIG_HOME: xdgConfigHome, XDG_CACHE_HOME: xdgCacheHome },
+      })
+    }
   })
   after(async () => {
     await room.browser?.close()

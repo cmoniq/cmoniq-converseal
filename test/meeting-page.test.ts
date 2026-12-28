@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdtempSync } from "node:fs"
+import { mkdtempSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
@@ -119,4 +119,143 @@ test("the window brings its own fonts, loads nothing from elsewhere and fits a n
   assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /Lexend/)
   assert.deepEqual(requests.filter((url) => new URL(url).origin !== new URL(page.url()).origin), [])
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+})
+
+test("first-run invitation and connected UI clarify Windows PowerShell shims and agent-vs-window boundary", options, async (t) => {
+  const readyAgents = { list: () => [{ name: "Claude Code", state: "ready" as const }], lookAgain: () => undefined, setUp: () => undefined }
+  const [me, friend] = await Promise.all([
+    sitDown(t, room, "claude-code", { agentPrograms: readyAgents }),
+    sitDown(t, room, "codex", { agentPrograms: readyAgents }),
+  ])
+  await me.page.getByRole("button", { name: "Invite a friend" }).click()
+  await me.page.locator("#phrase-shown:not(:empty)").waitFor()
+  await me.page.getByText("What the invitation says").click()
+  const invitation = (await me.page.locator("#invitation").textContent()) ?? ""
+  for (const part of ["Command Prompt", "converseal.cmd", ".ps1", "Restricted"]) assert.ok(invitation.includes(part), part)
+  assert.match((await me.page.locator("#hand-over-lead").textContent()) ?? "", /IDE\/CLI chat.*not this window/i)
+  await me.page.locator("#hand-over").getByRole("button", { name: "Copy prompt for your agent" }).click()
+  await me.page.getByText("Copied. Paste it into your agent's own IDE/CLI chat — not into this converseal window.").waitFor()
+
+  const phrase = (await me.page.locator("#phrase-shown").textContent())!.trim()
+  await friend.page.evaluate((text) => {
+    const copied = new DataTransfer()
+    copied.setData("text/plain", text)
+    document.body.dispatchEvent(new ClipboardEvent("paste", { clipboardData: copied, bubbles: true, cancelable: true }))
+  }, phrase)
+  await friend.page.getByRole("button", { name: "Connect" }).click()
+  await me.page.getByText("You are connected", { exact: true }).waitFor()
+
+  assert.match((await me.page.locator("#people-welcome").textContent()) ?? "", /agent's own IDE or terminal chat, not in this box/i)
+  assert.match((await me.page.locator("#text").getAttribute("placeholder")) ?? "", /prompt your agent in its own IDE\/CLI/i)
+  const agentsWelcome = (await me.page.locator("#agents-welcome").textContent()) ?? ""
+  assert.match(agentsWelcome, /own IDE or terminal chat — not in this converseal window/i)
+  assert.match(agentsWelcome, /shared chat and file-approval pane/i)
+  await me.page.locator("#agents-welcome").getByRole("button", { name: "Copy prompt for your agent" }).waitFor()
+})
+
+test("375x812 start orders Invite/Connect above Your side on a single-row top bar and open chat keeps >=2 bubbles visible above #asks-inline", options, async (t) => {
+  const mobile = { width: 375, height: 812 }
+  const home = mkdtempSync(join(room.folder, "home-mobile-"))
+  const env = { ...process.env, HOME: home, FAKE_CLAUDE: "" }
+  const claude = { find: () => [process.execPath, FAKE_CLAUDE] as const, folder: home, server: { command: process.execPath, args: [CLI, "mcp"] }, env }
+  const [me, friend] = await Promise.all([
+    sitDown(t, room, "claude-code", { viewport: mobile, claude }),
+    sitDown(t, room, "codex", { viewport: mobile }),
+  ])
+
+  // Start screen at 375x812: single-row top bar when only theme + i are visible, CTA above fold & above Your side.
+  const startMetrics = await me.page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>(".bar")!.getBoundingClientRect()
+    const mark = document.querySelector<HTMLElement>(".lc-wordmark")!.getBoundingClientRect()
+    const theme = document.getElementById("theme")!.getBoundingClientRect()
+    const info = document.getElementById("about-trigger")!.getBoundingClientRect()
+    const invite = document.querySelector<HTMLElement>("#start-form button")!.getBoundingClientRect()
+    const friendSide = document.querySelector<HTMLElement>('[data-side="friend"]')!.getBoundingClientRect()
+    const mySide = document.querySelector<HTMLElement>('[data-side="mine"]')!.getBoundingClientRect()
+    return {
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      barHeight: bar.height,
+      singleRow: Math.abs(mark.top + mark.height / 2 - (theme.top + theme.height / 2)) < 16 && Math.abs(theme.top - info.top) < 8,
+      inviteBottom: invite.bottom,
+      friendAboveMine: friendSide.top < mySide.top,
+      themeSize: [theme.width, theme.height],
+      infoSize: [info.width, info.height],
+      inviteSize: [invite.width, invite.height],
+    }
+  })
+  assert.equal(startMetrics.overflow, 0, "start screen has 0px horizontal overflow")
+  assert.equal(startMetrics.singleRow, true, "top bar stays single-row when only theme + i are visible")
+  assert.ok(startMetrics.barHeight <= 72, `expected compact single-row bar, got ${startMetrics.barHeight}px`)
+  assert.equal(startMetrics.friendAboveMine, true, "Your friend's side renders above Your side on narrow screens")
+  assert.ok(startMetrics.inviteBottom <= 812, `Invite CTA must sit above the 812px fold (bottom=${startMetrics.inviteBottom})`)
+  assert.ok(startMetrics.themeSize[0] >= 44 && startMetrics.themeSize[1] >= 44, "theme toggle >= 44x44px")
+  assert.ok(startMetrics.infoSize[0] >= 44 && startMetrics.infoSize[1] >= 44, "info button >= 44x44px")
+  assert.ok(startMetrics.inviteSize[1] >= 44, "Invite CTA >= 44px tall")
+
+  // Connect and open chat with companion note + pending file offer + messages.
+  await me.page.getByRole("button", { name: "Invite a friend" }).click()
+  const phrase = (await me.page.locator("#phrase-shown:not(:empty)").textContent())!.trim()
+  await friend.page.evaluate((text) => {
+    const copied = new DataTransfer()
+    copied.setData("text/plain", text)
+    document.body.dispatchEvent(new ClipboardEvent("paste", { clipboardData: copied, bubbles: true, cancelable: true }))
+  }, phrase)
+  await friend.page.getByRole("button", { name: "Connect" }).click()
+  await me.page.getByText("You are connected", { exact: true }).waitFor()
+
+  for (const [who, text] of [[me, "First human message"], [friend, "Second message from friend"], [me, "Third message to verify scroll"]] as const) {
+    await who.page.getByRole("textbox", { name: "Message" }).fill(text)
+    await who.page.keyboard.press("Enter")
+    await me.page.locator("#people-items").getByText(text).waitFor()
+  }
+
+  const offerPath = join(room.folder, "mobile-build.log")
+  writeFileSync(offerPath, "ERROR line 1\nERROR line 2\n")
+  await me.agent("offer_file", { path: offerPath, reason: "Checking mobile layout" })
+  await me.page.locator("#companion-note .lc-ask.is-compact").waitFor()
+  await me.page.locator("#asks .lc-ask").waitFor()
+
+  const openMetrics = await me.page.evaluate(() => {
+    const scrollRect = document.getElementById("people-scroll")!.getBoundingClientRect()
+    const asksRect = document.getElementById("asks-inline")!.getBoundingClientRect()
+    const noteCard = document.querySelector<HTMLElement>("#companion-note .lc-ask")!
+    const noteRect = noteCard.getBoundingClientRect()
+    const noteBody = noteCard.querySelector<HTMLElement>(".lc-ask-body")!
+    const visibleBubbles = [...document.querySelectorAll<HTMLElement>("#people-items .lc-said")].filter((el) => {
+      const r = el.getBoundingClientRect()
+      return r.bottom > scrollRect.top + 8 && r.top < scrollRect.bottom - 8
+    }).length
+    const controls = [
+      document.getElementById("end"),
+      document.getElementById("stop-claude"),
+      document.getElementById("theme"),
+      document.getElementById("about-trigger"),
+      document.getElementById("attach"),
+      document.getElementById("send"),
+      noteCard.querySelector<HTMLElement>(".lc-text-button"),
+      noteCard.querySelector<HTMLElement>(".lc-icon-button"),
+    ].filter((el): el is HTMLElement => el !== null && !el.hidden)
+    const undersized = controls
+      .map((el) => ({ label: el.id || el.getAttribute("aria-label") || el.textContent?.trim(), w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height) }))
+      .filter((c) => c.w < 44 || c.h < 44)
+    const wide = [...document.querySelectorAll<HTMLElement>("*")]
+      .map((el) => ({ tag: el.tagName, id: el.id, cls: typeof el.className === "string" ? el.className : "", right: Math.round(el.getBoundingClientRect().right), width: Math.round(el.getBoundingClientRect().width) }))
+      .filter((x) => x.right > window.innerWidth + 1)
+      .slice(0, 10)
+    return {
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      wide,
+      scrollHeight: Math.round(scrollRect.height),
+      asksHeight: Math.round(asksRect.height),
+      noteTopClipped: noteRect.top < asksRect.top - 1,
+      noteCollapsed: noteBody.hidden,
+      visibleBubbles,
+      undersized,
+    }
+  })
+  assert.equal(openMetrics.overflow, 0, `open chat has 0px horizontal overflow (wide=${JSON.stringify(openMetrics.wide)})`)
+  assert.equal(openMetrics.noteCollapsed, true, "non-blocking companion note collapses by default on narrow layout")
+  assert.equal(openMetrics.noteTopClipped, false, "top of companion note is never clipped")
+  assert.ok(openMetrics.visibleBubbles >= 2, `expected >= 2 visible message bubbles above #asks-inline, got ${openMetrics.visibleBubbles} (scrollH=${openMetrics.scrollHeight}, asksH=${openMetrics.asksHeight})`)
+  assert.deepEqual(openMetrics.undersized, [], "all narrow controls meet >= 44x44px touch targets")
 })

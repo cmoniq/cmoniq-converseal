@@ -180,10 +180,9 @@ class Page {
     const layout: Layout = width >= TWO_ROOMS_FROM_PX ? "two" : "one"
     if (document.body.dataset.layout === layout) return
     document.body.dataset.layout = layout
-    byId(layout === "two" ? "asks-room" : "asks-inline").append(byId("asks"))
-    // In a small window, a mere note scrolls with the conversation and covers nothing.
-    if (layout === "two") byId("asks-room").prepend(byId("companion-note"))
-    else byId("agents-welcome-inline").after(byId("companion-note"))
+    this.companion.setLayout(layout)
+    // Both notices and blocking asks live in one bounded dock so the message stream keeps visible space.
+    byId(layout === "two" ? "asks-room" : "asks-inline").append(byId("companion-note"), byId("asks"))
     byId(layout === "two" ? "agents-welcome-room" : "agents-welcome-inline").append(byId("agents-welcome"))
     this.talk.setLayout(layout)
     this.showAgents()

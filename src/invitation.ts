@@ -1,5 +1,5 @@
-import { PHRASE_WORD_LIST } from "../src/phrase-words.js"
-import type { StartCommand } from "../src/window/window-protocol.js"
+import { PHRASE_WORD_LIST } from "./phrase-words.js"
+import type { StartCommand } from "./window/window-protocol.js"
 
 export const PHRASE_WORDS = 6
 
@@ -10,10 +10,11 @@ const wordsOf = (text: string): string[] => text.toLowerCase().match(/[a-z]+/g) 
 /** Everything a friend needs, in one message. */
 export function writeInvitation(phrase: string, { command, needsPackageFile }: StartCommand): string {
   const install = needsPackageFile ? ["Install converseal from the package file that I send you, unless you have it already."] : []
+  const cmdVariant = command.startsWith("npx ") ? command.replace(/^npx /, "npx.cmd ") : command.replace(/^converseal\b/, "converseal.cmd")
   const steps = [
     ...install,
-    // PowerShell usually refuses the commands of npm, because they are scripts there.
-    `Run this in a terminal. On Windows, use the Command Prompt. It needs Node.js 22 or newer.\n   ${command}`,
+    // PowerShell's default Restricted execution policy blocks npm's generated .ps1 shims before .cmd.
+    `Run this in a terminal. It needs Node.js 22 or newer.\n   ${command}\n   On Windows: use Command Prompt, or in PowerShell run "${cmdVariant}" (default PowerShell Restricted execution policy blocks npm's .ps1 shims; do not delete or rename .ps1 files because reinstalls recreate them).`,
     "Paste this whole message into the window that opens. If it takes only the words, type the six words below.",
   ]
   return [

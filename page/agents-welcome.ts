@@ -18,9 +18,10 @@ export function showAgentsWelcome({ agents, programs, companion, friendTellsAgen
   } else if (mine.length === 0) {
     nodes.push(
       element("p", { class: "lc-welcome-title" }, "Bring in your agent"),
-      element("p", {}, `Say this to ${describeNames(ready, "or")}:`),
+      element("p", {}, `Paste this into ${describeNames(ready, "or")} (in its own IDE or terminal chat — not in this converseal window):`),
       element("p", { class: "lc-saying" }, SAYING),
-      button("Copy the sentence", onCopy, "lc-button-brand"),
+      button("Copy prompt for your agent", onCopy, "lc-button-brand"),
+      element("p", { class: "lc-small-print" }, "Prompt your agent inside its own IDE or terminal. This converseal window is the shared chat and file-approval pane."),
     )
   } else nodes.push(faces, element("p", { class: "lc-welcome-title" }, `${describeNames([...mine, ...friends], "and")} ${mine.length + friends.length > 1 ? "are" : "is"} here`), element("p", {}, "They read along and answer when they can help."))
   // An older version of converseal doesn't tell which agents are there.

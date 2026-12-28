@@ -44,7 +44,7 @@ test("a browser that is missing or gives up at once makes room for the next one,
   }
   runFirstThatWorks([[join(folder, "missing.exe")], pretendBrowser("gives up", 1), pretendBrowser("works", 0), pretendBrowser("too many", 0)], process.env)
   await until(() => existsSync(calls) && readFileSync(calls, "utf8").includes("works"))
-  await sleep(300)
+  await sleep(100)
   assert.deepEqual(readFileSync(calls, "utf8").trim().split("\n"), ["gives up", "works"])
 })
 

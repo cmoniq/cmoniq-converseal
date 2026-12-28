@@ -36,7 +36,7 @@ const { config } = ts.readConfigFile(join(PACKAGE, "tsconfig.page.json"), (path)
 const { compilerOptions } = config
 
 /** Modules of the program that the page runs, too. They use nothing of Node.js. */
-const SHARED_MODULES = ["phrase-words.ts", "refusal.ts"]
+const SHARED_MODULES = ["invitation.ts", "phrase-words.ts", "refusal.ts"]
 
 /** The finished page is one flat folder, so a module of the program lies next to those of the page. */
 function compile(path) {

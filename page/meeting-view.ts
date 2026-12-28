@@ -1,7 +1,7 @@
 import type { AgentProgram, StartCommand, WindowState } from "../src/window/window-protocol.js"
 import { showChecks } from "./checks-view.js"
 import { button, byId, element } from "./element.js"
-import { writeInvitation } from "./invitation.js"
+import { writeInvitation } from "../src/invitation.js"
 import { PhraseField } from "./phrase-field.js"
 import type { ProgramClient } from "./program-client.js"
 import { showMySide } from "./table-view.js"
@@ -45,7 +45,7 @@ export class MeetingView {
   }
 
   copySaying(): void {
-    this.copy(SAYING, "Copied. Paste it into your agent.")
+    this.copy(SAYING, "Copied. Paste it into your agent's own IDE/CLI chat — not into this converseal window.")
   }
 
   /** What a friend runs. The program knows it. */
@@ -72,8 +72,8 @@ export class MeetingView {
     const claudeJoins = checks.some(({ name, state }) => name === "claude" && state === "ok")
     const byItself = companion.canReadFiles ? `Claude Code joins by itself and can read the files in ${companion.folder}.` : "Claude Code joins by itself, but without access to files."
     byId("hand-over-lead").textContent = claudeJoins
-      ? `${byItself} If an agent that you have open should join instead, say this to it:`
-      : `You can already say this to ${describeNames(ready, "or")}. It waits with you:`
+      ? `${byItself} To bring an open agent instead, paste this into your agent's own IDE/CLI chat (not this window):`
+      : `To bring ${describeNames(ready, "or")} in early, paste this into its own IDE/CLI chat (not this window). It waits with you:`
     if (phase.name === "start" && phase.problem !== undefined) this.words.showProblem(phase.problem)
     if (phase.name === "waiting" && phase.phrase !== this.phrase) this.showPhrase(phase.phrase)
   }

@@ -107,7 +107,11 @@ test("Claude Code gets four tools and reading, no secrets, no questions and no m
   const own = ["read_conversation", "wait_for_message", "send_message", "offer_file"].map((name) => `mcp__converseal__${name}`)
   assert.deepEqual(valueOf("--allowedTools").split(","), ["Read", "Grep", "Glob", ...own])
   const { permissions } = JSON.parse(valueOf("--settings")) as { permissions: { deny: string[] } }
-  for (const name of [".env", ".env.*", "*.pem", "*.key", "id_ed25519*"]) assert.ok(permissions.deny.includes(`Read(//**/${name})`), name)
+  for (const name of [".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx", "*.ppk", "id_rsa*", "id_dsa*", "id_ecdsa*", "id_ed25519*", ".ssh/**"]) {
+    for (const tool of ["Read", "Grep", "Glob"]) {
+      assert.ok(permissions.deny.includes(`${tool}(//**/${name})`), `${tool}(//**/${name})`)
+    }
+  }
 })
 
 test("an agent of the person that is there already keeps Claude Code away", async (t) => {

@@ -2,6 +2,22 @@
 
 All notable changes to `@cmoniq/cmoniq-converseal` are documented in this file.
 
+## 0.3.0 - 2026-12-28
+
+### Changed
+
+- Require `@cmoniq/cmoniq-ide-adapter` `^0.14.0`.
+
+### Fixed
+
+- Improve narrow-viewport (`375px`) layout with a compact companion bar and above-the-fold start action.
+- Deny `Grep` and `Glob` access to secret files in the Claude Code companion.
+- Clarify Windows PowerShell command shims and the boundary between the meeting window and connected coding agents.
+
+### Documentation
+
+- Document Windows PowerShell shims and the agent-vs-window boundary.
+
 ## 0.2.0 - 2026-12-26
 
 The first release on npm.

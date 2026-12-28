@@ -37,13 +37,58 @@ Options:
   --relay <address>   Use another relay. Default: ${DEFAULT_RELAY}
   --no-open           Only print the address of the window.
   --json              Print the answer of status or doctor as JSON.
-  --help, --version
+  --help, -h          Print this usage (or usage for one command).
+  --version, -V       Print the version of converseal.
 
 Settings: ${RELAY_VARIABLE} in the environment, or "relay" in ~/.config/converseal/config.json.
+Windows PowerShell: if Restricted execution policy blocks converseal.ps1, run converseal.cmd, use Command Prompt, or run "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" (do not delete or rename converseal.ps1; npm reinstalls recreate it).
 `
 
 const COMMANDS = ["init", "uninstall", "status", "doctor", "mcp"] as const
 type Command = "open" | (typeof COMMANDS)[number]
+
+const COMMAND_USAGE: Readonly<Record<(typeof COMMANDS)[number], string>> = {
+  init: `converseal: one window in which you, a friend and both your coding agents solve a problem together.
+
+Usage:
+  converseal init
+
+Offer the four tools of converseal to the agent programs on this computer, and allow them.
+Options: --help, -h
+`,
+  uninstall: `converseal: one window in which you, a friend and both your coding agents solve a problem together.
+
+Usage:
+  converseal uninstall
+
+Take the tools of converseal out of the agent programs on this computer.
+Options: --help, -h
+`,
+  status: `converseal: one window in which you, a friend and both your coding agents solve a problem together.
+
+Usage:
+  converseal status [--json]
+
+Say whether converseal is running and whether a friend is connected.
+Options: --json, --help, -h
+`,
+  doctor: `converseal: one window in which you, a friend and both your coding agents solve a problem together.
+
+Usage:
+  converseal doctor [--relay <address>] [--json]
+
+Check the relay, the permissions of your agent programs and the login of Claude Code.
+Options: --relay <address>, --json, --help, -h
+`,
+  mcp: `converseal: one window in which you, a friend and both your coding agents solve a problem together.
+
+Usage:
+  converseal mcp
+
+Serve the tools to an agent program. The agent program starts this itself.
+Options: --help, -h
+`,
+}
 
 /** The options of every command. An option at the wrong place is refused, not ignored. */
 const OPTIONS_OF: Readonly<Record<Command, readonly string[]>> = {
@@ -80,7 +125,21 @@ function readCommandLine(words: readonly string[]): CommandLine {
   while (rest.length > 0) {
     const [option, value] = splitOption(rest.shift()!)
     if (!known.includes(option)) throw refuseWord("option", option, known)
-    options.set(option, option === "--relay" ? (value ?? rest.shift() ?? "") : "")
+    if (option === "--relay") {
+      const relayValue = value ?? rest.shift()
+      if (relayValue === undefined || relayValue.length === 0 || relayValue.startsWith("-")) {
+        const prefix = command === "open" ? "converseal" : `converseal ${command}`
+        throw new Refusal({
+          verdict: 'REFUSED: "--relay" needs a relay address.',
+          cause: [relayValue ? `Got "${relayValue}" instead of a relay address.` : "No relay address followed --relay."],
+          wayOut: `pass a relay address after --relay, e.g. "${prefix} --relay ${DEFAULT_RELAY}".`,
+        })
+      }
+      options.set(option, relayValue)
+    } else {
+      if (value !== undefined) throw refuseWord("option", `${option}=${value}`, known)
+      options.set(option, "")
+    }
   }
   return { command, options }
 }
@@ -199,13 +258,55 @@ async function runCommand({ command, options }: CommandLine, context: CliContext
 
 /** Run a command line and return its exit code. */
 export async function runCli(words: readonly string[], context: CliContext): Promise<number> {
+  const first = words[0]
+  if (first === "--version" || first === "-V") {
+    if (words.length > 1) {
+      const extra = words[1]!
+      const refusal = new Refusal({
+        verdict: `REFUSED: "${first}" takes no extra arguments (got "${extra}").`,
+        cause: ["Known here: --version, -V."],
+        wayOut: "run converseal --version with no extra arguments.",
+      })
+      context.errors.write(`${refusal.message}\n`)
+      return WRONG_USAGE
+    }
+    context.output.write(`${readManifest().version}\n`)
+    return 0
+  }
+  if (first === "help") {
+    const topic = words[1]
+    if (topic === undefined || topic === "--help" || topic === "-h") {
+      context.output.write(USAGE)
+      return 0
+    }
+    if (words.length > 2 || !(COMMANDS as readonly string[]).includes(topic)) {
+      const bad = words.length > 2 ? words[2]! : topic
+      context.errors.write(`${refuseWord("command", bad, COMMANDS).message}\n`)
+      return WRONG_USAGE
+    }
+    context.output.write(COMMAND_USAGE[topic as (typeof COMMANDS)[number]])
+    return 0
+  }
   if (words.includes("--help") || words.includes("-h")) {
+    if (first !== undefined && !first.startsWith("-")) {
+      if (!(COMMANDS as readonly string[]).includes(first)) {
+        context.errors.write(`${refuseWord("command", first, COMMANDS).message}\n`)
+        return WRONG_USAGE
+      }
+      context.output.write(COMMAND_USAGE[first as (typeof COMMANDS)[number]])
+      return 0
+    }
     context.output.write(USAGE)
     return 0
   }
-  if (words.includes("--version")) {
-    context.output.write(`${readManifest().version}\n`)
-    return 0
+  if (words.includes("--version") || words.includes("-V")) {
+    const refusal = new Refusal({
+      verdict: 'REFUSED: "--version" must be passed alone.',
+      cause: [`Received: converseal ${words.join(" ")}.`],
+      wayOut: "run converseal --version with no extra arguments.",
+    })
+    context.errors.write(`${refusal.message}\n`)
+    return WRONG_USAGE
   }
   let line: CommandLine
   try {

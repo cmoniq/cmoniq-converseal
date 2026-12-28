@@ -36,14 +36,26 @@ cd path/to/your/project
 converseal
 ```
 
-On Windows, use the Command Prompt. PowerShell often refuses to run scripts, and `npm` and `converseal` are scripts there. If you prefer PowerShell, type `npm.cmd` and `converseal.cmd` instead.
+### Windows (PowerShell vs. Command Prompt)
+
+Default Windows 11 PowerShell runs with `ExecutionPolicy` set to `Restricted` and resolves `converseal` to npm's generated `converseal.ps1` shim ahead of `converseal.cmd`, refusing to run it (the same happens for `npm.ps1` and `npx.ps1`). Choose one of these durable options:
+
+- **Use Command Prompt (`cmd.exe`)** for `npm`, `npx`, and `converseal`.
+- **Call the `.cmd` shims in PowerShell:** `npm.cmd install -g @cmoniq/cmoniq-converseal`, `converseal.cmd init`, `converseal.cmd doctor`, and `converseal.cmd`.
+- **Allow local scripts for your PowerShell user once:**
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Do **not** delete or rename `converseal.ps1` as a workaround — every `npm install -g` or upgrade regenerates `converseal.ps1` and breaks invocation again.
 
 converseal opens a window of its own with Chrome, Chromium or Edge. Without one of these, it opens a tab in your usual browser.
 
 ## Copy-Paste Agent Prompt
 
-> [!TIP]
-> An agent can install and check converseal, but it can't open or end a conversation. That stays with you.
+> [!IMPORTANT]
+> **Paste this into your coding agent's own IDE/CLI chat (Claude Code, Codex, Antigravity, or OpenCode) — not into the `converseal` window.** The `converseal` window is the shared human chat and file-approval pane between you and your friend; an agent can install and check converseal from its own chat, while opening and ending a conversation stays with you in a terminal.
 
 ```text
 Install @cmoniq/cmoniq-converseal globally with npm and run `converseal init`.
@@ -74,7 +86,7 @@ When a conversation opens and none of your agents is there, converseal starts th
 
 ### 3. Bring an agent that you have open
 
-After `converseal init`, start your agent program again and tell your agent:
+After `converseal init`, restart your agent program and paste this **into your agent's own IDE/CLI chat** (Claude Code, Codex, Antigravity, or OpenCode — **not** into the `converseal` message box):
 
 ```text
 Join my converseal conversation.

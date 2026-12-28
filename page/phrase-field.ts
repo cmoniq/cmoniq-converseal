@@ -1,5 +1,5 @@
 import { button, byId, element } from "./element.js"
-import { findPhrase, isPhraseWord, PHRASE_WORDS } from "./invitation.js"
+import { findPhrase, isPhraseWord, PHRASE_WORDS } from "../src/invitation.js"
 import { PHRASE_WORD_LIST } from "../src/phrase-words.js"
 import { findNearest } from "../src/refusal.js"
 

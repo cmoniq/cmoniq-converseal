@@ -53,6 +53,7 @@ export function setUpAgents({ env, print, cliPath, packageName }: SetUpOptions):
     if (server) print(`OpenCode keeps its settings itself. Add this to its MCP servers: "${TOOL}": ${JSON.stringify(openCodeMcpEntry(server))}`)
   }
   print("Start your agent program again, so that it finds the tools.")
+  print('Then open the window with "converseal" in a terminal (on Windows PowerShell: "converseal.cmd" or Command Prompt), and ask your agent to join inside your agent\'s own IDE/CLI chat — not inside the converseal window.')
   return 0
 }
 

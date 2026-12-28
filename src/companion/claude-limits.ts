@@ -3,7 +3,7 @@ import { relative, isAbsolute, sep } from "node:path"
 import { AGENT_ID_VARIABLE } from "../agents/agent-tools.js"
 import { TOOL, TOOL_NAMES } from "../set-up-agents.js"
 
-/** Claude Code reads these nowhere, not even through a link with another name. */
+/** Claude Code neither reads, searches, nor lists these anywhere, not even through a link with another name. */
 const SECRET_FILES = [".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx", "*.ppk", "id_rsa*", "id_dsa*", "id_ecdsa*", "id_ed25519*", ".ssh/**"]
 
 const READING_TOOLS = ["Read", "Grep", "Glob"]
@@ -43,7 +43,8 @@ export function limitClaude({ agentId, canReadFiles, server, env }: ClaudeStartO
   // Agent programs hand only a few variables on to their servers.
   const places = Object.fromEntries(["HOME", "XDG_STATE_HOME", "XDG_CONFIG_HOME"].flatMap((name) => (env[name] === undefined ? [] : [[name, env[name]]])))
   const servers = { mcpServers: { [TOOL]: { ...server, env: { ...places, [AGENT_ID_VARIABLE]: agentId } } } }
-  const settings = { permissions: { deny: SECRET_FILES.map((name) => `Read(//**/${name})`), blockReadsOutsideWorkingDirectories: true } }
+  const deny = SECRET_FILES.flatMap((name) => READING_TOOLS.map((tool) => `${tool}(//**/${name})`))
+  const settings = { permissions: { deny, blockReadsOutsideWorkingDirectories: true } }
   const reading = canReadFiles ? READING_TOOLS : []
   return {
     args: [

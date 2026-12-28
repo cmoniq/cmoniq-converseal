@@ -1,5 +1,6 @@
 import type { WindowState } from "../src/window/window-protocol.js"
-import { button, byId, element } from "./element.js"
+import { byId, element } from "./element.js"
+import type { Layout } from "./talk-view.js"
 
 /** What a person has to know about the Claude Code that joins by itself. */
 interface Note {
@@ -20,6 +21,17 @@ function describe({ phase, companion }: WindowState): Note | undefined {
 /** The button that sends Claude Code away, and what went wrong with it. */
 export class CompanionView {
   private shown?: string
+  private compact = false
+  private userToggled = false
+  private bodyEl?: HTMLElement
+  private toggleBtn?: HTMLButtonElement
+
+  /** Collapses the non-blocking notice to a compact bar on single-column layouts unless the person expanded it. */
+  setLayout(layout: Layout): void {
+    this.compact = layout === "one"
+    if (this.userToggled || !this.bodyEl || !this.toggleBtn) return
+    this.applyExpanded(!this.compact)
+  }
 
   show(state: WindowState): void {
     byId("stop-claude").hidden = state.phase.name !== "open" || state.companion.name !== "running"
@@ -27,17 +39,46 @@ export class CompanionView {
     // A note that the person has closed stays closed until there is another one.
     if (note?.title === this.shown) return
     this.shown = note?.title
+    this.userToggled = false
+    this.bodyEl = undefined
+    this.toggleBtn = undefined
     byId("companion-note").replaceChildren(...(note ? [this.render(note)] : []))
   }
 
+  private applyExpanded(expanded: boolean): void {
+    if (!this.bodyEl || !this.toggleBtn) return
+    this.bodyEl.hidden = !expanded
+    this.toggleBtn.setAttribute("aria-expanded", String(expanded))
+    this.toggleBtn.textContent = expanded ? "Hide" : "Details"
+  }
+
   private render({ title, nextStep }: Note): HTMLElement {
+    const body = element("div", { class: "lc-ask-body" }, element("p", {}, nextStep))
+    const toggle = element("button", { class: "lc-text-button", type: "button" }, "Details") as HTMLButtonElement
+    const dismiss = element("button", { class: "lc-icon-button is-quiet", type: "button", "aria-label": "Close" }, "×")
     const card: HTMLElement = element(
       "section",
-      { class: "lc-ask", "aria-label": title },
-      element("h3", {}, title),
-      element("div", { class: "lc-ask-body" }, element("p", {}, nextStep)),
-      element("div", { class: "lc-ask-answers" }, button("Close", () => card.remove())),
+      { class: "lc-ask is-compact", "aria-label": title },
+      element(
+        "div",
+        { class: "lc-ask-bar" },
+        element("h3", {}, title),
+        element("div", { class: "lc-ask-bar-actions" }, toggle, dismiss),
+      ),
+      body,
     )
+    this.bodyEl = body
+    this.toggleBtn = toggle
+    this.applyExpanded(!this.compact)
+    toggle.addEventListener("click", () => {
+      this.userToggled = true
+      this.applyExpanded(body.hidden)
+    })
+    dismiss.addEventListener("click", () => {
+      card.remove()
+      this.bodyEl = undefined
+      this.toggleBtn = undefined
+    })
     return card
   }
 }

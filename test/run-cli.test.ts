@@ -191,3 +191,35 @@ test("init offers the tools to the installed agent programs, and uninstall takes
   assert.deepEqual(Object.keys(readServers()), ["other"])
   assert.equal(existsSync(join(env.HOME, ".codex", "config.toml")) && readFileSync(join(env.HOME, ".codex", "config.toml"), "utf8").includes("converseal"), false)
 })
+
+test("refuses missing/flag-like --relay value, unknown command before --help, and extra --version args", async () => {
+  for (const words of [
+    ["doctor", "--relay", "--json"],
+    ["doctor", "--relay"],
+    ["bogus", "--help"],
+    ["--version", "--bogus"],
+  ]) {
+    const { code, errors, output } = startCli(words)
+    assert.equal(await code, 2, words.join(" "))
+    assert.match(errors(), /^REFUSED:/)
+    assert.equal(output(), "")
+  }
+  const subHelp = startCli(["status", "--help"])
+  assert.equal(await subHelp.code, 0)
+  assert.match(subHelp.output(), /converseal status \[--json\]/)
+})
+
+test("help and init clarify Windows PowerShell shims and agent-vs-window boundary", async () => {
+  const help = startCli(["--help"])
+  assert.equal(await help.code, 0)
+  for (const part of ["Restricted", "converseal.ps1", "converseal.cmd", "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned", "reinstalls recreate it"]) {
+    assert.ok(help.output().includes(part), part)
+  }
+
+  const env = makeHome()
+  mkdirSync(join(env.HOME, ".claude", "plugins"), { recursive: true })
+  writeFileSync(join(env.HOME, ".claude.json"), JSON.stringify({ mcpServers: {} }))
+  const initResult = runInHome("init", env)
+  assert.equal(initResult.status, 0, initResult.stderr)
+  assert.match(initResult.stdout, /agent's own IDE\/CLI chat — not inside the converseal window/)
+})
