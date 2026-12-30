@@ -37,4 +37,4 @@
   - No multi-room sidebar, channel switcher, search bar, or persistent server-side chat history (ephemeral conversation; received files delete on end per `SRQ-CVS-007`).
   - Never render clickable auto-linked external URLs in messages (all links stay plain text with full address per `SRQ-CVS-029`).
   - Keep `page.css` strictly layout-only; never duplicate `lc-*` visual styles locally.
-- **Flavor / visual overrides:** Core Ligne Claire (`tokens.css`, `core.css`, `components.css`) plus self-hosted `woff2` fonts (`SRQ-CVS-018`), `converseal` SVG wordmark/seal mascot, and intentional `data-theme="dark"` on the agent room (`[data-of="agents"]`) to visually separate agent telemetry from human balloons.
+- **Flavor / visual overrides:** General Ligne Claire UI (`tokens.css`, `core.css`, `components.css`) + Project-specific UI (`projects/converseal.css` for the two-room conversation, meeting stage, seal mascot, wordmark, and 6-word ticket, derived from General UI primitives) + self-hosted `woff2` fonts (`SRQ-CVS-018`) and intentional `data-theme="dark"` on the agent room (`[data-of="agents"]`) to visually separate agent telemetry from human balloons.

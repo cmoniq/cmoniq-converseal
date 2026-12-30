@@ -19,9 +19,20 @@ export interface ShownFile {
 
 const isImage = (look: FileLook): boolean => look.startsWith("image/")
 
+/** Create a canonical `.lc-loading` replacement indicator while reading files asynchronously. */
+function makeLoadingIndicator(label: string, inline = false): HTMLElement {
+  return element(
+    "div",
+    { class: inline ? "lc-loading is-inline" : "lc-loading", role: "status", "aria-live": "polite" },
+    element("span", { class: "lc-loading-icon", "aria-hidden": "true" }),
+    element("span", { class: "lc-loading-label" }, label),
+  )
+}
+
 /** Shows files in the page. It keeps no more of them than what is on the screen. */
 export class FileView {
   private readonly shownImages = new Set<string>()
+  private openSeq = 0
 
   constructor(
     private readonly client: ProgramClient,
@@ -65,20 +76,36 @@ export class FileView {
   }
 
   private open(file: ShownFile): void {
+    const seq = ++this.openSeq
     const body = byId("viewer-body")
     // The open dialog covers everything else, so a problem belongs inside it.
-    const showInside = (problem: string): void => body.append(element("p", {}, problem))
+    const showInside = (problem: string): void => {
+      if (seq !== this.openSeq) return
+      body.removeAttribute("aria-busy")
+      body.replaceChildren(element("p", {}, problem))
+    }
     byId("viewer-title").textContent = file.name
-    body.replaceChildren()
+    body.setAttribute("aria-busy", "true")
+    body.replaceChildren(makeLoadingIndicator(`Loading ${file.name}…`))
     byId<HTMLDialogElement>("viewer").showModal()
     if (isImage(file.look)) {
       const image = element("img", { class: "viewer-image", alt: file.name })
-      body.append(image)
-      void this.loadImage(file, image, showInside)
+      void this.attempt(async () => {
+        const content = await this.client.readFile(file.source)
+        if (seq !== this.openSeq) return
+        const address = URL.createObjectURL(new Blob([content], { type: file.look }))
+        this.shownImages.add(address)
+        image.src = address
+        body.removeAttribute("aria-busy")
+        body.replaceChildren(image)
+      }, showInside)
       return
     }
     void this.attempt(async () => {
       const text = await (await this.client.readFile(file.source, VIEWER_BYTES)).text()
+      if (seq !== this.openSeq) return
+      body.removeAttribute("aria-busy")
+      body.replaceChildren()
       if (file.size > VIEWER_BYTES) {
         body.append(element("p", { class: "lc-small-print" }, `This is the beginning: ${describeSize(VIEWER_BYTES)} of ${describeSize(file.size)}.`))
       }

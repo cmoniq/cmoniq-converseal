@@ -159,8 +159,8 @@ test("375x812 start orders Invite/Connect above Your side on a single-row top ba
   const env = { ...process.env, HOME: home, FAKE_CLAUDE: "" }
   const claude = { find: () => [process.execPath, FAKE_CLAUDE] as const, folder: home, server: { command: process.execPath, args: [CLI, "mcp"] }, env }
   const [me, friend] = await Promise.all([
-    sitDown(t, room, "claude-code", { viewport: mobile, claude }),
-    sitDown(t, room, "codex", { viewport: mobile }),
+    sitDown(t, room, "claude-code", { viewport: mobile, hasTouch: true, isMobile: true, claude }),
+    sitDown(t, room, "codex", { viewport: mobile, hasTouch: true, isMobile: true }),
   ])
 
   // Start screen at 375x812: single-row top bar when only theme + i are visible, CTA above fold & above Your side.
@@ -258,4 +258,32 @@ test("375x812 start orders Invite/Connect above Your side on a single-row top ba
   assert.equal(openMetrics.noteTopClipped, false, "top of companion note is never clipped")
   assert.ok(openMetrics.visibleBubbles >= 2, `expected >= 2 visible message bubbles above #asks-inline, got ${openMetrics.visibleBubbles} (scrollH=${openMetrics.scrollHeight}, asksH=${openMetrics.asksHeight})`)
   assert.deepEqual(openMetrics.undersized, [], "all narrow controls meet >= 44x44px touch targets")
+})
+
+test("520x840 IDE side-pane with fine pointer keeps compact desktop control heights and 0px overflow", options, async (t) => {
+  const idePane = { width: 520, height: 840 }
+  const { page } = await sitDown(t, room, "claude-code", { viewport: idePane, hasTouch: false, isMobile: false })
+
+  const metrics = await page.evaluate(() => {
+    const theme = document.getElementById("theme")!.getBoundingClientRect()
+    const info = document.getElementById("about-trigger")!.getBoundingClientRect()
+    const connect = document.getElementById("connect")!.getBoundingClientRect()
+    const bar = document.querySelector<HTMLElement>(".bar")!.getBoundingClientRect()
+    return {
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      finePointer: window.matchMedia("(pointer: fine)").matches,
+      coarsePointer: window.matchMedia("(pointer: coarse)").matches,
+      barHeight: Math.round(bar.height),
+      themeHeight: Math.round(theme.height),
+      infoHeight: Math.round(info.height),
+      connectHeight: Math.round(connect.height),
+    }
+  })
+  assert.equal(metrics.overflow, 0, "520x840 IDE side-pane has 0px horizontal overflow")
+  assert.equal(metrics.finePointer, true, "520x840 IDE side-pane matches (pointer: fine)")
+  assert.equal(metrics.coarsePointer, false, "520x840 IDE side-pane does not match (pointer: coarse)")
+  assert.ok(metrics.themeHeight < 44, `theme toggle stays compact (< 44px) on fine pointer, got ${metrics.themeHeight}px`)
+  assert.ok(metrics.infoHeight < 44, `info trigger stays compact (< 44px) on fine pointer, got ${metrics.infoHeight}px`)
+  assert.ok(metrics.connectHeight < 44, `standard .lc-button stays compact (< 44px) on fine pointer, got ${metrics.connectHeight}px`)
+  assert.ok(metrics.barHeight <= 60, `top bar stays compact (<= 60px) at 520px fine pointer, got ${metrics.barHeight}px`)
 })

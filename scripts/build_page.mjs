@@ -29,6 +29,7 @@ const DESIGN_FILES = {
   "tokens.css": join(DESIGN, "design-system", "tokens.css"),
   "core.css": join(DESIGN, "design-system", "core.css"),
   "components.css": join(DESIGN, "design-system", "components.css"),
+  "converseal.css": join(DESIGN, "design-system", "projects", "converseal.css"),
   "icon.svg": join(DESIGN, "img", "brand-marks", "boxed", "converseal.svg"),
 }
 

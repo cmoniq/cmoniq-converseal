@@ -2,6 +2,13 @@
 
 All notable changes to `@cmoniq/cmoniq-converseal` are documented in this file.
 
+## 0.3.1 - 2026-12-30
+
+### Fixed
+
+- Accept a `PATH`-resolved `converseal` command when verifying agent MCP wiring.
+- Route Claude companion spawns through the shared Windows `.cmd`-safe subprocess helpers.
+
 ## 0.3.0 - 2026-12-28
 
 ### Changed

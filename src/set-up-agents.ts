@@ -1,4 +1,4 @@
-import { cmoniqToolsPath, readCmoniqToolEntry, removeCmoniqToolEntry, upsertCmoniqToolEntry } from "@cmoniq/cmoniq-config"
+import { cmoniqToolsPath, readCmoniqToolEntry, removeCmoniqToolEntry, upsertCmoniqToolEntry, type CmoniqMcpServer } from "@cmoniq/cmoniq-config"
 import { allowToolPermissions, desiredMcpServersForIde, detectInstalledIdes, openCodeMcpEntry, runMcpCli, withdrawToolPermissions } from "@cmoniq/cmoniq-ide-adapter"
 import { AGENT_TOOLS } from "./agents/agent-tools.js"
 import { Refusal } from "./refusal.js"
@@ -22,8 +22,13 @@ export function makeServerEntry({ cliPath }: Pick<SetUpOptions, "cliPath">): { c
 }
 
 /** The entry of converseal in the registry of the tools. Codex takes its permission from here. */
-export function makeDeclaration(options: Pick<SetUpOptions, "cliPath">): object {
+export function makeDeclaration(options: Pick<SetUpOptions, "cliPath">): CmoniqMcpServer {
   return { ...makeServerEntry(options), ideOverrides: { codex: { approvalMode: "approve" } } }
+}
+
+/** The portable PATH-command entry used by centrally managed MCP server lists. */
+export function makePortableDeclaration(): CmoniqMcpServer {
+  return { command: TOOL, args: ["mcp"], ideOverrides: { codex: { approvalMode: "approve" } } }
 }
 
 /** Offer the tools of converseal to every agent program that is installed on this computer, and allow them. */

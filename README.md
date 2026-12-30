@@ -57,6 +57,18 @@ Your friend  Update Node and start the build again.
 - **Agents that don't run away** — after 20 agent messages in a row, they wait until one of you lets them go on.
 - **Sealed, and nothing kept** — the relay passes on encrypted data only. converseal stores no messages, unless you save them yourself.
 
+<!-- generated: public-kit.readme-companions -->
+## Better with Cmoniq
+
+converseal works alone. Each tool below adds a gain when used together with converseal.
+
+**Shared with other Cmoniq tools:**
+
+- **Setup and updates** (wotter): wotter installs, updates and checks the tool for you, and shows you every step first.
+
+<sub>All Cmoniq tools: <a href="https://cmoniq.eu">cmoniq.eu</a></sub>
+<!-- /generated -->
+
 ## Get Started
 
 Requires **Node.js >= 22**, on both computers. Both of you have to be online at the same time.

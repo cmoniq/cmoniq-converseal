@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="core.css">
   <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="converseal.css">
   <link rel="stylesheet" href="page.css">
   <script type="module" src="main.js"></script>
 </head>
@@ -93,7 +94,10 @@
           </div>
 
           <div class="way" data-for="connecting" hidden>
-            <p class="lc-lead" role="status">Connecting<span class="lc-waiting-dots" aria-hidden="true"></span></p>
+            <div class="lc-loading is-inline" role="status" aria-live="polite">
+              <span class="lc-loading-icon" aria-hidden="true"></span>
+              <span class="lc-loading-label">Connecting…</span>
+            </div>
             <button class="lc-button" type="button" data-cancel>Cancel</button>
           </div>
 

@@ -6,7 +6,7 @@
 One sealed window for two people and their coding agents.
 
 ## Entry points
-- [README](README.md): Overview, highlights, and quick start.
+- [README](README.md): Overview, highlights, quick start, and companions.
 - [Quickstart guide](docs/quickstart.md): Install, first conversation, your agents, saving, and the clean uninstall
 - [Technical reference](docs/reference.md): Commands, exit codes, settings, limits, agent tools, what is protected and what isn't, your own relay, and building from source
 <!-- /generated -->
@@ -25,3 +25,8 @@ Two people connect with six words; their agents take part through four MCP tools
 - `offer_file`: Offer a file; it is sent only after the user's click.
 
 Only a person can open or end a conversation, with `converseal` in a terminal.
+
+<!-- generated: public-kit.llms-companions -->
+## Works with
+- Setup and updates (wotter): wotter installs, updates and checks the tool for you, and shows you every step first.
+<!-- /generated -->

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs"
+import { delimiter, dirname, join } from "node:path"
 import { test } from "node:test"
 import { AgentPrograms } from "../src/agent-programs.js"
 import { writeInvitation } from "../src/invitation.js"
@@ -88,4 +88,74 @@ test("the invitation names a command that works for the friend", () => {
   assert.ok(invite.includes('npx.cmd --yes @cmoniq/cmoniq-converseal@0.2.0'), invite)
   assert.ok(invite.includes("Restricted execution policy"), invite)
   assert.ok(invite.includes("do not delete or rename .ps1"), invite)
+})
+
+test("a portable PATH-resolved converseal MCP entry counts as ready only when it resolves to this CLI", () => {
+  const { env, home } = makeHome(
+    ".config/opencode/plugins/known.js",
+    ".config/opencode/opencode.json",
+    ".gemini/config/plugins/known.json",
+    ".gemini/config/mcp_config.json",
+    ".codex/installation_id",
+    ".claude/plugins/known.json",
+  )
+  const cliPath = join(home, "dist", "cli.js")
+  const otherCliPath = join(home, "other", "cli.js")
+  const binDir = join(home, "bin")
+  const binLink = join(binDir, "converseal")
+  mkdirSync(dirname(cliPath), { recursive: true })
+  mkdirSync(dirname(otherCliPath), { recursive: true })
+  mkdirSync(binDir, { recursive: true })
+  writeFileSync(cliPath, "#!/usr/bin/env node\n")
+  writeFileSync(otherCliPath, "#!/usr/bin/env node\n")
+  chmodSync(cliPath, 0o755)
+  chmodSync(otherCliPath, 0o755)
+  symlinkSync(cliPath, binLink)
+
+  writeFileSync(
+    join(home, ".config/opencode/opencode.json"),
+    JSON.stringify({ mcp: { servers: { converseal: { type: "local", command: ["converseal", "mcp"] } } } }),
+  )
+  writeFileSync(
+    join(home, ".gemini/config/mcp_config.json"),
+    JSON.stringify({ mcpServers: { converseal: { command: "converseal", args: ["mcp"] } } }),
+  )
+  writeFileSync(
+    join(home, ".claude.json"),
+    JSON.stringify({ mcpServers: { converseal: { type: "stdio", command: "converseal", args: ["mcp"] } } }),
+  )
+  writeFileSync(
+    join(home, ".codex/config.toml"),
+    '[mcp_servers.converseal]\ncommand = "converseal"\nargs = ["mcp"]\ndefault_tools_approval_mode = "approve"\n',
+  )
+
+  const pathEnv: NodeJS.ProcessEnv = { ...env, PATH: `${binDir}${delimiter}${env.PATH ?? ""}` }
+  const states = (from: AgentPrograms): string[][] => from.list().map(({ name, state }) => [name, state]).sort()
+  assert.deepEqual(states(lookAt(pathEnv, cliPath)), [
+    ["Antigravity", "ready"],
+    ["Claude Code", "ready"],
+    ["Codex", "ready"],
+    ["OpenCode", "ready"],
+  ])
+
+  writeFileSync(join(home, ".codex/config.toml"), '[mcp_servers.converseal]\ncommand = "converseal"\nargs = ["mcp"]\n')
+  assert.deepEqual(states(lookAt(pathEnv, cliPath)), [
+    ["Antigravity", "ready"],
+    ["Claude Code", "ready"],
+    ["Codex", "not-set-up"],
+    ["OpenCode", "ready"],
+  ])
+
+  writeFileSync(
+    join(home, ".codex/config.toml"),
+    '[mcp_servers.converseal]\ncommand = "converseal"\nargs = ["mcp"]\ndefault_tools_approval_mode = "approve"\n',
+  )
+  unlinkSync(binLink)
+  symlinkSync(otherCliPath, binLink)
+  assert.deepEqual(states(lookAt(pathEnv, cliPath)), [
+    ["Antigravity", "not-set-up"],
+    ["Claude Code", "not-set-up"],
+    ["Codex", "not-set-up"],
+    ["OpenCode", "not-set-up"],
+  ])
 })

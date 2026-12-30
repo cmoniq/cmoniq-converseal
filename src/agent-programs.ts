@@ -1,13 +1,51 @@
+import { accessSync, constants, realpathSync } from "node:fs"
+import { delimiter, join } from "node:path"
 import { cmoniqToolsPath, readCmoniqToolEntry } from "@cmoniq/cmoniq-config"
-import { desiredMcpServersForIde, detectInstalledIdes, hasToolPermissions, mcpDriftForIde, openCodeMcpEntry } from "@cmoniq/cmoniq-ide-adapter"
+import {
+  desiredMcpServersForIde,
+  detectInstalledIdes,
+  hasToolPermissions,
+  mcpDriftForIde,
+  openCodeMcpEntry,
+  resolveMcpServerForIde,
+} from "@cmoniq/cmoniq-ide-adapter"
 import { makeAgentName } from "./conversation/notes.js"
-import { makeDeclaration, setUpAgents, TOOL, type SetUpOptions } from "./set-up-agents.js"
+import { makeDeclaration, makePortableDeclaration, setUpAgents, TOOL, type SetUpOptions } from "./set-up-agents.js"
 import type { AgentProgram } from "./window/window-protocol.js"
 
 type Ide = ReturnType<typeof detectInstalledIdes>[number]
 
 /** makeAgentName("opencode") would be "Opencode". */
 const NAMES: Partial<Record<Ide, string>> = { opencode: "OpenCode" }
+
+function resolveRealPath(path: string): string | undefined {
+  try {
+    return realpathSync(path)
+  } catch {
+    return undefined
+  }
+}
+
+/** True when the first executable `command` on `env.PATH` resolves to the exact same file as `cliPath`. */
+function pathCommandMatchesCli(command: string, cliPath: string, env: NodeJS.ProcessEnv): boolean {
+  const expected = resolveRealPath(cliPath)
+  if (!expected) return false
+  const pathValue = env.PATH ?? ""
+  const extensions = process.platform === "win32" ? (env.PATHEXT ?? ".EXE;.CMD;.BAT;.COM").split(";") : [""]
+  for (const dir of pathValue.split(delimiter)) {
+    if (!dir) continue
+    for (const ext of extensions) {
+      const candidate = join(dir, ext ? `${command}${ext}` : command)
+      try {
+        accessSync(candidate, constants.X_OK)
+      } catch {
+        continue
+      }
+      return resolveRealPath(candidate) === expected
+    }
+  }
+  return false
+}
 
 /** The agent programs of this computer, and the click that sets them up. */
 export class AgentPrograms {
@@ -41,10 +79,16 @@ export class AgentPrograms {
 
   /** The program starts exactly this converseal, and not one that was installed somewhere else before. */
   private isWired(ide: Ide): boolean {
-    const { env } = this.options
+    const { env, cliPath } = this.options
     const declared = readCmoniqToolEntry(cmoniqToolsPath(env), TOOL)?.mcpServer
-    if (JSON.stringify(declared) !== JSON.stringify(makeDeclaration(this.options))) return false
-    return mcpDriftForIde(ide, env, desiredMcpServersForIde(ide, env, TOOL)).drifted.length === 0
+    if (
+      JSON.stringify(declared) === JSON.stringify(makeDeclaration(this.options)) &&
+      mcpDriftForIde(ide, env, desiredMcpServersForIde(ide, env, TOOL)).drifted.length === 0
+    ) {
+      return true
+    }
+    if (!pathCommandMatchesCli(TOOL, cliPath, env)) return false
+    return mcpDriftForIde(ide, env, [resolveMcpServerForIde(TOOL, makePortableDeclaration(), ide)]).drifted.length === 0
   }
 
   /** Whether the program uses the tools without asking. Settings that nobody can read allow nothing. */

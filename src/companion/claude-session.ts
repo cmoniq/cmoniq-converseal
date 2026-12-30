@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process"
 import { createInterface } from "node:readline"
+import { prepareCommandInvocation } from "@cmoniq/cmoniq-config"
 import type { ClaudeCommand } from "./claude-program.js"
 import type { ClaudeStart } from "./claude-limits.js"
 
@@ -18,7 +19,14 @@ export class ClaudeSession {
   readonly ended: Promise<void>
 
   constructor([file, ...words]: ClaudeCommand, { args, env }: ClaudeStart, folder: string) {
-    this.child = spawn(file, [...words, ...args], { cwd: folder, env, stdio: ["pipe", "pipe", "ignore"], windowsHide: true })
+    const prepared = prepareCommandInvocation(file, [...words, ...args], { env, cwd: folder })
+    this.child = spawn(prepared.command, [...prepared.args], {
+      cwd: folder,
+      env,
+      stdio: ["pipe", "pipe", "ignore"],
+      windowsVerbatimArguments: prepared.windowsVerbatimArguments,
+      windowsHide: true,
+    })
     // Writing to a program that has just ended fails. Its end is reported below.
     this.child.stdin!.on("error", () => undefined)
     createInterface({ input: this.child.stdout! }).on("line", (line) => this.read(line))

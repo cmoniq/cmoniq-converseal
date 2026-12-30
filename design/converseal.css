@@ -1,0 +1,339 @@
+/* ==========================================================================
+   LIGNE CLAIRE PROJECT-SPECIFIC UI — CONVERSEAL
+   Components designed specifically for converseal's two-person + two-agent
+   conversation table and six-word pairing flow, derived from General UI
+   primitives (core.css / components.css) and tokens.css.
+
+   Load order   tokens.css, core.css, components.css, projects/converseal.css, layout CSS
+   Registry     05_documentation/06_design/components.md (Project-specific UI · converseal)
+   Live         preview.html, chapter "Project-specific UI · converseal"
+   ========================================================================== */
+
+/* Whose side somebody is on in a conversation between two people and their agents */
+[data-side="mine"] { --side: var(--side-mine); --paper: var(--paper-mine); --dots: var(--dots-mine); }
+[data-side="friend"] { --side: var(--side-friend); --paper: var(--paper-friend); --dots: var(--dots-friend); }
+
+/* lc-said: a person speaks, in an lc-balloon whose tail leads to the name */
+
+.lc-said { display: grid; justify-items: start; max-inline-size: min(620px, 86%); }
+.lc-said[data-side="mine"] { align-self: flex-end; justify-items: end; }
+.lc-said > .lc-balloon { grid-row: 1; }
+.lc-said > .lc-who { grid-row: 2; padding-block-start: 14px; }
+.lc-said[data-side="mine"] > .lc-who { flex-direction: row-reverse; }
+.lc-said[data-followed] { margin-block-end: calc(-1 * var(--space-3)); }
+.lc-said[data-followed] > .lc-who { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lc-said[data-followed] .lc-balloon-tail { display: none; }
+
+.lc-balloon { position: relative; max-inline-size: 100%; padding: 12px 17px; border: 1.5px solid var(--paper-line); border-radius: var(--radius-balloon); background: var(--paper); color: var(--side-ink); font-size: 16px; line-height: 1.55; }
+.lc-balloon-tail { position: absolute; inset-block-start: calc(100% - 1.5px); inset-inline-start: 22px; inline-size: 28px; block-size: 20px; overflow: visible; }
+.lc-balloon-tail > .is-filling { fill: var(--paper); }
+.lc-balloon-tail > .is-line { fill: none; stroke: var(--paper-line); stroke-width: 1.5; stroke-linejoin: round; }
+[data-side="mine"] > .lc-balloon > .lc-balloon-tail { inset-inline: auto 22px; transform: scaleX(-1); }
+.lc-balloon .lc-small-print { color: var(--text-secondary); }
+.lc-balloon .lc-file-problem { justify-self: start; padding: 3px 10px; border: 1.5px solid currentColor; border-radius: var(--radius-sm); background: var(--paper-friend); }
+.lc-balloon :is(.lc-text-well, code) { border: 1px solid rgb(from var(--side-ink) r g b / 0.16); border-radius: var(--radius-xs); background: rgb(from var(--side-ink) r g b / 0.045); background-image: none; color: var(--side-ink); }
+.lc-balloon .lc-text-well code { border: 0; background: none; }
+
+/* What was said, in a balloon or in the log */
+.lc-said-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.lc-said-content p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* lc-room: where the people talk, and next to it where the agents write */
+.lc-room[data-of="agents"] { background: var(--room-ink); color: var(--text-primary); }
+.lc-room + .lc-room { border-inline-start: 2px solid var(--room-edge); }
+.lc-room-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-5); border-block-end: 2px solid var(--ink-contour); }
+.lc-room[data-of="agents"] > .lc-room-head { padding-inline: var(--space-4); border-color: var(--room-edge); background: var(--room-ink); }
+
+/* lc-log: an agent writes a line in the log, without a balloon */
+
+.lc-log { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.lc-log-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-4); font-size: 16px; line-height: 1.6; }
+/* A line that the eye can follow back: about 75 characters. */
+.lc-log-entry .lc-said-content { max-inline-size: 56ch; }
+.lc-log-entry:not([data-continued]) ~ .lc-log-entry:not([data-continued]) { border-block-start: 1px solid var(--border-subtle); }
+.lc-log-entry[data-continued] { padding-block-start: 0; }
+.lc-log-entry[data-continued] > .lc-who { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lc-log-entry .lc-who strong { color: var(--side); }
+.lc-log-entry .lc-said-content { color: var(--text-primary); }
+.lc-log-note { padding: var(--space-2) var(--space-4); font-size: var(--text-sm); color: var(--text-muted); text-align: center; }
+
+/* lc-run: everything the agents wrote between two messages of people, as a panel in the conversation */
+
+.lc-run { align-self: stretch; border: 2px solid var(--room-edge); border-radius: var(--radius-xs); background: var(--room-ink); color: var(--text-primary); box-shadow: var(--shadow-card-offset); }
+.lc-run-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-block-size: 44px; padding: 6px var(--space-4); border-block-end: 1px solid var(--border-subtle); background: var(--room-ink); font-size: var(--text-sm); }
+.lc-run-faces { display: flex; gap: 4px; }
+.lc-run-faces .lc-portrait { inline-size: 24px; block-size: 24px; }
+.lc-run-head > .lc-text-button { order: 2; margin-inline-start: auto; }
+.lc-run-head > .lc-run-meter { order: 1; }
+
+/* lc-run-meter: how long the agents may still write on their own */
+
+.lc-run-meter { display: flex; align-items: center; gap: var(--space-2); font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+.lc-run-ticks { display: flex; gap: 2px; }
+.lc-run-ticks > i { inline-size: 4px; block-size: 11px; background: var(--border-strong); }
+.lc-run-ticks > .is-left { background: var(--text-secondary); }
+.lc-run-meter:is([data-state="close"], [data-state="paused"]) { color: var(--status-stale); }
+.lc-run-meter[data-state="close"] .is-left { background: var(--status-stale); }
+
+/* lc-mark-line: one line in a room stands for what happened in the other one, in the shape of whoever it was */
+
+.lc-mark-line { align-self: stretch; display: flex; align-items: center; gap: var(--space-3); }
+.lc-mark-line::before, .lc-mark-line::after { content: ""; flex: 1; border-block-start: 1.5px dashed var(--border-strong); }
+.lc-mark-line > button { min-block-size: 28px; padding: 3px 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.lc-mark-line[data-of="agents"] > button { border: 1.5px solid var(--room-edge); border-radius: var(--radius-xs); background: var(--room-ink); color: var(--side-friend); }
+.lc-mark-line[data-of="people"] > button { border: 1.5px solid var(--border-control); border-radius: var(--radius-pill); background: none; color: var(--text-secondary); }
+.lc-mark-line > button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lc-log > .lc-mark-line { padding: var(--space-2) var(--space-4); }
+.lc-log > .lc-mark-line + .lc-log-entry:not([data-continued]) { border-block-start: 0; }
+
+/* lc-ask: something waits for a click of the person, in the room of the agents */
+
+.lc-ask {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: var(--space-2);
+  max-block-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--border-reading-strong);
+  border-inline-start: 4px solid var(--side-friend);
+  border-radius: 0;
+  background: var(--surface-raised);
+  color: var(--text-reading);
+}
+.lc-ask > :is(h3, h4) { margin: 0; font-family: var(--font-display); font-size: var(--text-md); font-weight: 700; line-height: 1.3; color: var(--text-reading); }
+.lc-ask-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); overflow: auto; color: var(--text-reading); }
+.lc-ask-body > * { margin: 0; overflow-wrap: anywhere; }
+.lc-ask-body .lc-file-picture { block-size: 150px; }
+.lc-ask-answers { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-2) 2px; border-block-start: 1px solid var(--border-reading); }
+.lc-ask.is-compact {
+  display: grid;
+  grid-template: auto auto / minmax(0, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+.lc-ask.is-compact > .lc-ask-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.lc-ask.is-compact > .lc-ask-bar > :is(h3, h4) {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-reading);
+  overflow-wrap: anywhere;
+}
+.lc-ask.is-compact > .lc-ask-bar > .lc-ask-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 0 0 auto;
+}
+.lc-ask.is-compact > .lc-ask-body {
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--border-reading);
+  font-size: var(--text-sm);
+}
+
+/* lc-writer: where the person writes, which is the next balloon, and collects files until the click on "Send" */
+
+.lc-writer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: 12px 14px 10px 18px;
+  border: 2px solid var(--border-reading-strong);
+  border-radius: var(--radius-balloon);
+  background: var(--surface-reading);
+  color: var(--text-reading);
+  cursor: text;
+}
+.lc-writer:has(textarea:focus-visible) { border-color: var(--focus-ring-color); outline: 1px solid var(--focus-ring-color); }
+.lc-writer textarea { inline-size: 100%; min-block-size: 27px; max-block-size: 32dvh; padding: 0; border: 0; outline: none; background: none; color: var(--text-reading); font: inherit; font-size: 16px; line-height: 1.55; resize: none; field-sizing: content; }
+.lc-writer textarea::placeholder { color: var(--text-reading-label); opacity: 0.85; }
+.lc-writer-row { display: flex; align-items: center; gap: var(--space-3); padding-block-start: var(--space-2); border-block-start: 1px solid var(--border-reading); cursor: default; }
+.lc-writer-row > p { flex: 1; min-inline-size: 0; margin: 0; }
+.lc-writer-row > .is-problem { color: var(--status-drifted); font-weight: 650; }
+.lc-writer-tray { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lc-writer .lc-item-chip { background: var(--surface-panel); }
+.lc-writer .lc-text-button { margin-inline-start: -8px; }
+
+/* lc-welcome: the first moment of a conversation. Outside of their room, the agents bring their ink along. */
+
+.lc-welcome, .lc-agent-welcome { display: grid; justify-items: start; gap: var(--space-2); }
+.lc-agent-welcome { padding: var(--space-4); border: 2px solid var(--room-edge); border-radius: var(--radius-xs); background: var(--room-ink); color: var(--text-primary); }
+.lc-room[data-of="agents"] .lc-agent-welcome { padding: var(--space-3) var(--space-4); border: 0; background: none; }
+.lc-welcome > *, .lc-agent-welcome > * { margin: 0; }
+.lc-welcome-title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.25; }
+.lc-agent-welcome > .lc-saying { margin-block-end: var(--space-1); }
+.lc-welcome > .lc-big-seal { inline-size: 104px; margin-block-end: var(--space-1); }
+.lc-welcome-faces { display: flex; gap: var(--space-2); }
+.lc-welcome-faces > .lc-portrait { inline-size: 46px; block-size: 46px; }
+
+/* A new entry arrives, and an lc-pointer shows for a moment which entry is meant */
+
+.is-new > .lc-balloon { transform-origin: 34px 100%; animation: lc-speak var(--duration-slow) var(--ease-cardstock); }
+[data-side="mine"].is-new > .lc-balloon { transform-origin: calc(100% - 34px) 100%; }
+.lc-log-entry.is-new { animation: lc-appear var(--duration-mid) ease-out; }
+@keyframes lc-speak { from { opacity: 0; transform: translateY(8px) scale(0.94); } }
+@keyframes lc-appear { from { opacity: 0; } }
+
+.lc-said, .lc-log-entry { position: relative; }
+.lc-pointer { position: absolute; inset: 0; border: 3px solid var(--accent-primary); border-radius: var(--radius-md); pointer-events: none; animation: lc-point 1.6s ease-out both; }
+.lc-said > .lc-pointer { inset: -8px; border-radius: calc(var(--radius-balloon) + var(--space-1)); }
+@keyframes lc-point { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+
+.lc-balloon .lc-formatted-table :is(th, td) { border-color: rgb(from currentColor r g b / 0.22); }
+
+/* lc-wordmark: the name of converseal as the lettering of its logo */
+
+.lc-wordmark { margin: 0; line-height: 0; }
+.lc-wordmark svg { block-size: 26px; inline-size: auto; overflow: visible; }
+.lc-wordmark .is-text { fill: var(--text-primary); }
+.lc-wordmark .is-seal, .lc-wordmark .is-balloon { fill: var(--seal-face); }
+.lc-wordmark .is-balloon { stroke: var(--ink-contour); }
+.lc-wordmark .is-dot { fill: var(--seal-glint); }
+.lc-wordmark .is-outline { fill: none; stroke: var(--ink-contour); }
+
+/* lc-seal: the figure of the logo. Its face shows how the connection is doing. */
+
+.lc-seal { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.lc-seal .is-rim { fill: var(--seal-rim); stroke: var(--seal-rim); stroke-width: 4.8; stroke-linejoin: round; }
+.lc-seal .is-face { fill: var(--seal-face); stroke: var(--seal-ink); stroke-width: 2; stroke-linejoin: round; }
+.lc-seal .is-shade { fill: var(--seal-shade); }
+.lc-seal .is-shine { fill: var(--seal-shine); }
+.lc-seal .is-muzzle { fill: var(--seal-muzzle); }
+.lc-seal .is-whiskers { fill: var(--seal-whisker); }
+.lc-seal .is-ink { fill: var(--seal-ink); }
+.lc-seal .is-glint { fill: var(--seal-glint); }
+.lc-seal :is(.is-happy, .is-asleep, .is-worried) { fill: none; stroke: var(--seal-ink); stroke-width: 1.7; stroke-linecap: round; opacity: 0; }
+.lc-seal .is-front { transition: transform var(--duration-slow) var(--ease-cardstock); }
+.lc-seal .is-awake { transform-origin: 16px 12.4px; animation: lc-seal-blink 6s infinite; }
+.lc-seal[data-mood="looking"] .is-front { transform: translateX(1.7px); }
+.lc-seal[data-mood="happy"] :is(.is-awake), .lc-seal[data-mood="asleep"] :is(.is-awake) { opacity: 0; }
+.lc-seal[data-mood="happy"] .is-happy, .lc-seal[data-mood="asleep"] .is-asleep, .lc-seal[data-mood="worried"] .is-worried { opacity: 1; }
+@keyframes lc-seal-blink { 0%, 95.5%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
+
+.lc-big-seal { display: block; inline-size: 116px; }
+
+/* lc-button-brand: a button in the colour of converseal. Green and red stay for what a person allows or ends. */
+
+.lc-button-brand { background: var(--seal-face); color: var(--side-ink); font-weight: 700; }
+.lc-button-brand:hover:not(:disabled) { background: var(--seal-shine); }
+.lc-button-brand:active:not(:disabled) { background: var(--seal-shade); }
+
+/* lc-headline: the title of a whole screen */
+.lc-headline { margin: 0; font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; }
+.lc-headline.is-small { font-size: var(--text-3xl); line-height: 1.15; letter-spacing: -0.015em; }
+.lc-headline:focus-visible { outline: none; }
+
+/* lc-side: one side of the table, as a panel of a comic with its lc-caption */
+
+.lc-side { position: relative; padding: 38px var(--space-5) 72px; border: 2px solid var(--ink-contour); border-radius: var(--radius-lg); background: var(--surface-panel); box-shadow: var(--shadow-overlay-card); }
+.lc-side::before { content: ""; position: absolute; inset: auto 0 0; block-size: 76px; border-radius: 0 0 var(--radius-md) var(--radius-md); mask-image: linear-gradient(to top, black 12%, transparent); background: radial-gradient(circle, var(--dots) 1.7px, transparent 2.1px) 0 0 / 10px 10px; pointer-events: none; }
+.lc-side > :not(.lc-caption) { position: relative; }
+.lc-side > .lc-caption { position: absolute; inset-block-start: -17px; inset-inline-start: var(--space-4); }
+
+.lc-caption { margin: 0; padding: 3px 13px 4px; border: 2px solid var(--ink-contour); border-radius: var(--radius-xs); background: var(--side, var(--side-friend)); color: var(--side-ink); font-size: var(--text-md); font-weight: 700; line-height: 1.4; }
+.lc-caption[data-of="agents"] { border-color: var(--side-friend); background: var(--room-ink); color: var(--side-friend); }
+
+/* lc-seat: who is at the table. People are balloons, agents are boxes, and a dashed outline is a free seat */
+
+
+.lc-portrait[data-side="mine"][data-kind="person"] { transform: scaleX(-1); }
+.lc-portrait .is-shape { stroke-width: 2; stroke-linejoin: round; }
+.lc-portrait[data-kind="person"] .is-shape { fill: var(--side); stroke: var(--paper-line); }
+.lc-portrait[data-kind="person"] .is-sign { fill: var(--side-ink); }
+.lc-portrait[data-kind="agent"] .is-shape { fill: var(--room-ink); stroke: var(--side); }
+.lc-portrait[data-kind="agent"] .is-sign { fill: none; stroke: var(--side); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.lc-seat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); line-height: 1.25; }
+.lc-seat > .lc-portrait { grid-row: 1 / 3; }
+.lc-seat-name { align-self: end; font-size: var(--text-sm); font-weight: 700; }
+.lc-seat-note { align-self: start; font-size: 12.5px; color: var(--text-muted); }
+.lc-seat[data-here="false"] .is-shape { fill: transparent; stroke: var(--text-quiet); stroke-dasharray: 3.2 2.8; }
+.lc-seat[data-here="false"] .is-sign { opacity: 0; }
+.lc-seat[data-here="false"] .lc-seat-name { color: var(--text-muted); font-weight: 500; }
+
+.lc-seats { display: flex; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.lc-seats :is(.lc-seat-name, .lc-seat-note) { white-space: nowrap; }
+.lc-seat-list { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.lc-seat-list .lc-seat { column-gap: var(--space-3); }
+.lc-seat-list .lc-portrait { inline-size: 42px; block-size: 42px; }
+.lc-seat-list .lc-seat-name { font-size: var(--text-md); }
+.lc-seat-list .lc-seat-note { font-size: var(--text-sm); }
+
+/* lc-line: the connection between both sides. Each half has the colour of its side. */
+
+.lc-line { position: relative; block-size: 10px; border-block: 2px solid var(--paper-line); background: linear-gradient(90deg, var(--side-mine) 50%, var(--side-friend) 50%); }
+.lc-line:is([data-state="start"], [data-state="connecting"], [data-state="waiting"], [data-state="broken"]) { border-color: transparent; background: linear-gradient(90deg, var(--side-mine) 50%, transparent 50%) content-box, linear-gradient(90deg, var(--paper-line) 50%, transparent 50%) border-box; }
+.lc-line-run { position: absolute; inset: -2px 0 -2px 50%; overflow: hidden; }
+.lc-line-run > i { position: absolute; inset: 0 0 0 -14px; background: radial-gradient(circle, var(--text-quiet) 2.4px, transparent 2.9px) 0 50% / 14px 10px repeat-x; }
+.lc-line[data-state="open"] > .lc-line-run { display: none; }
+.lc-line:is([data-state="connecting"], [data-state="waiting"]) .lc-line-run > i { background-image: radial-gradient(circle, var(--side-mine) 2.8px, transparent 3.3px); animation: lc-line-run 800ms linear infinite; }
+@keyframes lc-line-run { to { transform: translateX(14px); } }
+
+.lc-seating { display: flex; align-items: center; }
+.lc-seating > .lc-line { flex: 0 0 auto; inline-size: 96px; margin-inline: var(--space-3); }
+@container bar (max-width: 640px) {
+  .lc-seats { gap: var(--space-2); }
+  .lc-seats > .lc-seat { grid-template-columns: auto; justify-items: center; }
+  .lc-seats > .lc-seat > .lc-portrait { grid-row: auto; }
+  .lc-seats .lc-seat-name { font-size: 12px; }
+  .lc-seats .lc-seat-note { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lc-seating > .lc-line { inline-size: 60px; margin-inline: 10px; }
+}
+@container bar (max-width: 420px) {
+  .lc-seating { max-inline-size: 100%; }
+  .lc-seats { gap: 6px; min-inline-size: 0; }
+  .lc-seats > .lc-seat { min-inline-size: 0; }
+  .lc-seats > .lc-seat > .lc-portrait { inline-size: 22px; block-size: 22px; }
+  .lc-seats .lc-seat-name { font-size: 11px; max-inline-size: 60px; overflow: hidden; text-overflow: ellipsis; }
+  .lc-seating > .lc-line { inline-size: 32px; margin-inline: 5px; }
+  .lc-line-seal { inline-size: 26px; }
+}
+.lc-line-seal { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 40px; transform: translate(-50%, -50%); }
+
+/* lc-words: the six words of a connection. A ticket to pass on, and the six fields it fits into */
+
+.lc-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); font-weight: 700; }
+.lc-words.is-ticket { position: relative; overflow: hidden; border: 2px solid var(--paper-line); border-radius: var(--radius-md); background: var(--paper-friend); color: var(--side-ink); box-shadow: var(--shadow-card-offset); font-size: 21px; line-height: 1.3; text-align: center; user-select: all; }
+.lc-words.is-ticket > span { padding: var(--space-3) var(--space-2); border: 0 dashed var(--border-control); }
+.lc-words.is-ticket > span:not(:nth-child(3n + 1)) { border-inline-start-width: 1.5px; }
+.lc-words.is-ticket > span:nth-child(n + 4) { border-block-start-width: 1.5px; }
+.lc-words.is-field { gap: 6px; }
+.lc-words.is-field input { inline-size: 100%; min-block-size: 44px; padding: 4px; border: 2px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-primary); font: inherit; font-size: 16.5px; text-align: center; }
+.lc-words.is-field input:focus { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.lc-words.is-field input.is-right { border-color: var(--paper-line); background: var(--paper-friend); color: var(--side-ink); }
+.lc-words.is-field input[aria-invalid="true"] { border-color: var(--status-drifted); }
+.lc-word-problem { margin: 0; color: var(--status-drifted); font-weight: 600; }
+.lc-word-problem > .lc-button { margin-inline-start: var(--space-1); }
+
+/* lc-or: between two ways to go on */
+.lc-or { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--text-muted); }
+.lc-or::before, .lc-or::after { content: ""; flex: 1; border-block-start: 2px solid var(--border-subtle); }
+
+/* lc-saying: a sentence for the agent. The person says it, so it is a balloon. */
+
+.lc-saying { position: relative; justify-self: start; margin: 0 0 6px; padding: 9px 16px; border: 2px solid var(--paper-line); border-radius: var(--radius-balloon) var(--radius-balloon) var(--radius-balloon) var(--radius-xs); background: var(--paper-mine); color: var(--side-ink); font-weight: 600; user-select: all; }
+.lc-hand-over { display: grid; justify-items: start; gap: var(--space-2); }
+.lc-hand-over > p { margin: 0; }
+.lc-hand-over[data-is-done] { display: none; }
+
+/* lc-fold: something that only some people want to see */
+.lc-fold > summary { padding-block: 4px; cursor: pointer; font-weight: 600; }
+.lc-fold > :not(summary) { margin-block-start: var(--space-2); }
+
+
+@media (pointer: coarse) {
+  .lc-fold > summary { padding-block: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-seal .is-awake, .lc-line-run > i, .is-new, .is-new > .lc-balloon { animation: none; }
+}

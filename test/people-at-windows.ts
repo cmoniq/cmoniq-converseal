@@ -33,7 +33,11 @@ export const options = { skip: executablePath === undefined ? "there is no Chrom
 export const WIDE = { width: 1280, height: 800 }
 export const NARROW = { width: 420, height: 800 }
 
-type Special = Partial<RunOptions> & { readonly viewport?: { readonly width: number; readonly height: number } }
+type Special = Partial<RunOptions> & {
+  readonly viewport?: { readonly width: number; readonly height: number }
+  readonly hasTouch?: boolean
+  readonly isMobile?: boolean
+}
 
 /** What the tests of one file share. */
 export interface Room {
@@ -75,9 +79,14 @@ export interface Person {
 }
 
 /** Start converseal for somebody, and open its window. */
-export async function sitDown(t: TestContext, { browser, relay, folder }: Room, agentName: string, { viewport = WIDE, ...special }: Special = {}): Promise<Person> {
+export async function sitDown(t: TestContext, { browser, relay, folder }: Room, agentName: string, { viewport = WIDE, hasTouch, isMobile, ...special }: Special = {}): Promise<Person> {
   const program = await runConverseal(t, relay.address, makePlaces(folder), special)
-  const context = await browser!.newContext({ viewport, permissions: ["clipboard-read", "clipboard-write"] })
+  const context = await browser!.newContext({
+    viewport,
+    ...(hasTouch !== undefined ? { hasTouch } : {}),
+    ...(isMobile !== undefined ? { isMobile } : {}),
+    permissions: ["clipboard-read", "clipboard-write"],
+  })
   t.after(() => context.close())
   const page = await context.newPage()
   page.setDefaultTimeout(10_000)
