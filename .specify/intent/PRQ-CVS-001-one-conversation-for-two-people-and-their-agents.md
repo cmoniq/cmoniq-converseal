@@ -2,7 +2,7 @@
 title: "PRQ-CVS-001 — One conversation for two people and their agents"
 draft_state: ai-generated
 verified: 2026-12-25
-ai_reason: "Approved by Simon on 2026-12-25."
+ai_reason: "Approved by the developer on 2026-12-25."
 ---
 
 # PRQ-CVS-001 — One conversation for two people and their agents

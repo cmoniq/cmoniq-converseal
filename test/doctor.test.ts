@@ -19,15 +19,17 @@ before(async () => void (relay = await startStandInRelay()))
 after(() => relay.close())
 
 async function examine(address: URL, program: AgentProgram, mode: string, asJson: boolean): Promise<{ code: number; text: string }> {
+  const isolatedConfig = mkdtempSync(join(folder, "cfg-"))
+  const env = { ...process.env, FAKE_CLAUDE: mode, XDG_CONFIG_HOME: isolatedConfig, CMONIQ_MAP_FILE: join(isolatedConfig, "cmoniq", "map.json"), CMONIQ_TOOLS_FILE: join(isolatedConfig, "cmoniq", "cmoniq-tools.json") }
   const checks = new StartChecks({
     relay: address,
     agentPrograms: { list: () => [program], lookAgain: () => undefined },
     findClaude: () => [process.execPath, FAKE],
-    env: { ...process.env, FAKE_CLAUDE: mode },
+    env,
     onChange: () => undefined,
   })
   const lines: string[] = []
-  const code = await runDoctor({ checks, version: "1.2.3", relay: address, asJson, print: (text) => void lines.push(text) })
+  const code = await runDoctor({ checks, version: "1.2.3", relay: address, asJson, print: (text) => void lines.push(text), env })
   return { code, text: lines.join("\n") }
 }
 
@@ -51,6 +53,7 @@ test("doctor --json gives scripts the same answer", async () => {
   assert.deepEqual(JSON.parse(ready.text), {
     ok: true, version: "1.2.3", relay: relay.address.href,
     checks: ["relay", "permissions", "claude"].map((name) => ({ name, state: "ok" })),
+    connections: { results: [], otherUnownedCount: 0 },
   })
   const broken = await examine(NOBODY, { name: "Codex", state: "ready" }, "", true)
   const { ok, checks } = JSON.parse(broken.text)

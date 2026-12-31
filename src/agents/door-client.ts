@@ -47,6 +47,7 @@ export class DoorClosedError extends Error {}
 export function callDoor(door: Door, call: `${"GET" | "POST"} /${string}`, body: object = {}, signal?: AbortSignal): Promise<unknown> {
   const [method, path] = call.split(" ")
   return new Promise((resolve, reject) => {
+    // connection: outside — the program of converseal itself
     const asked = request(
       { host: "127.0.0.1", port: door.port, method, path, signal, agent: false, headers: { [KEY_HEADER]: door.key } },
       (response) => {

@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process"
 import { createInterface } from "node:readline"
 import { prepareCommandInvocation } from "@cmoniq/cmoniq-config"
+import { connectTo } from "@cmoniq/cmoniq-logging"
 import type { ClaudeCommand } from "./claude-program.js"
 import type { ClaudeStart } from "./claude-limits.js"
 
@@ -20,6 +21,7 @@ export class ClaudeSession {
 
   constructor([file, ...words]: ClaudeCommand, { args, env }: ClaudeStart, folder: string) {
     const prepared = prepareCommandInvocation(file, [...words, ...args], { env, cwd: folder })
+    connectTo("agents", "cli")
     this.child = spawn(prepared.command, [...prepared.args], {
       cwd: folder,
       env,

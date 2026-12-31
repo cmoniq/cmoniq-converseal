@@ -3,8 +3,9 @@ import type { Readable, Writable } from "node:stream"
 import { fileURLToPath } from "node:url"
 import { createLogger, type Logger } from "@cmoniq/cmoniq-logging"
 import { AgentPrograms } from "./agent-programs.js"
-import { AGENT_ID_VARIABLE, AgentTools } from "./agents/agent-tools.js"
+import { AGENT_ID_VARIABLE, AgentTools, parseAgentToolsSnapshot } from "./agents/agent-tools.js"
 import { callDoor, readDoorFile } from "./agents/door-client.js"
+import { createMcpSelfReloadController, MCP_AGENT_STATE_ENV } from "./agents/mcp-self-reload.js"
 import { serveMcp } from "./agents/mcp-server.js"
 import { findClaude } from "./companion/claude-program.js"
 import { runDoctor } from "./doctor.js"
@@ -245,12 +246,24 @@ async function runCommand({ command, options }: CommandLine, context: CliContext
     case "doctor": {
       const relay = findRelay({ relayOption: options.get("--relay"), env, configFile: findPlaces(env).configFile })
       const checks = new StartChecks({ relay, agentPrograms: new AgentPrograms(setUp), findClaude: () => findClaude(env), env, onChange: () => undefined })
-      return runDoctor({ checks, version: readManifest().version, relay, asJson: options.has("--json"), print: setUp.print })
+      return runDoctor({ checks, version: readManifest().version, relay, asJson: options.has("--json"), print: setUp.print, env })
     }
     case "mcp": {
       const { doorFile } = findPlaces(env)
       const tools = new AgentTools(() => readDoorFile(doorFile), env[AGENT_ID_VARIABLE])
-      await serveMcp({ input, output, tools, version: readManifest().version, log, stop })
+      const rawAgentState = env[MCP_AGENT_STATE_ENV]
+      if (typeof rawAgentState === "string" && rawAgentState.length > 0) {
+        const restored = parseAgentToolsSnapshot(rawAgentState)
+        if (restored !== undefined) tools.restore(restored)
+      }
+      const reload =
+        input === process.stdin
+          ? createMcpSelfReloadController({
+              env,
+              warn: (message) => log.warn(message, { event: "converseal.mcp.reload_failed" }),
+            })
+          : undefined
+      await serveMcp({ input, output, tools, version: readManifest().version, log, stop, reload })
       return 0
     }
   }

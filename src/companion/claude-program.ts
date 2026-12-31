@@ -2,6 +2,7 @@ import { execFile } from "node:child_process"
 import { accessSync, constants, statSync } from "node:fs"
 import { delimiter, isAbsolute, join } from "node:path"
 import { homeDir, prepareCommandInvocation, resolveWindowsExecutable } from "@cmoniq/cmoniq-config"
+import { connectTo } from "@cmoniq/cmoniq-logging"
 
 const CHECK_WITHIN_MS = 15_000
 const WIN32_ABS_PATH_RE = /^(?:[A-Za-z]:[\\/]|\\\\|\/)/
@@ -49,6 +50,7 @@ export function findClaude(
 export function askForLogin([file, ...words]: ClaudeCommand, env: NodeJS.ProcessEnv): Promise<boolean | undefined> {
   const prepared = prepareCommandInvocation(file, [...words, "auth", "status"], { env })
   return new Promise((resolve) => {
+    connectTo("agents", "cli")
     execFile(
       prepared.command,
       [...prepared.args],

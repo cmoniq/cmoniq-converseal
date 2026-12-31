@@ -2,6 +2,22 @@
 
 All notable changes to `@cmoniq/cmoniq-converseal` are documented in this file.
 
+## 0.4.0 - 2026-12-31
+
+### Added
+
+- Add in-place `execve` self-reload support to `converseal mcp`.
+
+### Documentation
+
+- Document `converseal mcp` self-reload in the reference docs.
+
+## Unreleased
+
+### Added
+
+- Self-reload `converseal mcp` in place via `process.execve` when its local build changes while idle, stamping `CMONIQ_MCP_BUILD_IDENTITY` and preserving initialized state, agent identity, and reading cursor (`CMONIQ_MCP_SELF_RELOAD=0` opts out).
+
 ## 0.3.1 - 2026-12-30
 
 ### Fixed

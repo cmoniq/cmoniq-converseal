@@ -91,6 +91,39 @@ export interface ToolAnswer {
   readonly isError: boolean
 }
 
+/** Non-secret per-agent cursor and identity state preserved across an in-place MCP self-reload. */
+export interface AgentToolsSnapshot {
+  readonly id: string
+  readonly name: string
+  readonly conversationId?: string
+  readonly cursor: number
+  readonly knowsTheEnd: boolean
+}
+
+/** Parse and validate a serialized AgentToolsSnapshot, returning undefined when malformed. */
+export function parseAgentToolsSnapshot(raw: string): AgentToolsSnapshot | undefined {
+  try {
+    const parsed = JSON.parse(raw) as Partial<AgentToolsSnapshot>
+    if (typeof parsed !== "object" || parsed === null) return undefined
+    if (typeof parsed.id !== "string" || parsed.id.length === 0) return undefined
+    if (typeof parsed.name !== "string" || parsed.name.length === 0) return undefined
+    if (parsed.conversationId !== undefined && (typeof parsed.conversationId !== "string" || parsed.conversationId.length === 0)) {
+      return undefined
+    }
+    if (typeof parsed.cursor !== "number" || !Number.isInteger(parsed.cursor) || parsed.cursor < 0) return undefined
+    if (typeof parsed.knowsTheEnd !== "boolean") return undefined
+    return {
+      id: parsed.id,
+      name: parsed.name,
+      ...(parsed.conversationId !== undefined ? { conversationId: parsed.conversationId } : {}),
+      cursor: parsed.cursor,
+      knowsTheEnd: parsed.knowsTheEnd,
+    }
+  } catch {
+    return undefined
+  }
+}
+
 const NOT_RUNNING = new Refusal({
   verdict: "REFUSED: no conversation is open.",
   cause: ["Only your user can open one: converseal is not running on this computer."],
@@ -137,6 +170,26 @@ export class AgentTools {
   /** Take the name of the program that the agent runs in, such as `claude-code`. */
   nameAgent(program: string): void {
     this.agent = { ...this.agent, name: makeAgentName(program.replace(/[-_ ]?(mcp)?[-_ ]?client$/i, "")) }
+  }
+
+  /** Capture non-secret agent identity and cursor state so an in-place MCP self-reload keeps continuity. */
+  snapshot(): AgentToolsSnapshot {
+    return {
+      id: this.agent.id,
+      name: this.agent.name,
+      ...(this.conversationId !== undefined ? { conversationId: this.conversationId } : {}),
+      cursor: this.cursor,
+      knowsTheEnd: this.knowsTheEnd,
+    }
+  }
+
+  /** Restore agent identity and cursor state captured before an in-place MCP self-reload. */
+  restore(state: AgentToolsSnapshot): void {
+    this.agent = { id: state.id, name: state.name }
+    this.conversationId = state.conversationId
+    this.cursor = state.cursor
+    this.knowsTheEnd = state.knowsTheEnd
+    this.knownCompany = undefined
   }
 
   async call(tool: string, input: Readonly<Record<string, unknown>>, signal: AbortSignal): Promise<ToolAnswer> {

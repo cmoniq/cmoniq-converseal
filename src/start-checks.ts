@@ -45,6 +45,7 @@ export class StartChecks {
     const address = new URL(this.options.relay)
     address.protocol = address.protocol === "wss:" ? "https:" : "http:"
     try {
+      // connection: outside — the relay
       await (await fetch(address, { signal: AbortSignal.timeout(RELAY_ANSWERS_WITHIN_MS), redirect: "manual" })).body?.cancel()
       return { name: "relay", state: "ok" }
     } catch {

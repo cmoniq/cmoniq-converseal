@@ -2,7 +2,7 @@
 title: "VIS-CVS-001 — Solve a problem together from two computers"
 draft_state: ai-generated
 verified: 2026-12-25
-ai_reason: "Approved by Simon on 2026-12-25."
+ai_reason: "Approved by the developer on 2026-12-25."
 ---
 
 # VIS-CVS-001 — Solve a problem together from two computers

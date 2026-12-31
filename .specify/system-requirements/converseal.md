@@ -2,7 +2,7 @@
 title: "System requirements — converseal"
 draft_state: ai-generated
 verified: 2026-12-26
-ai_reason: "Approved by Simon on 2026-12-25 and 2026-12-26."
+ai_reason: "Approved by the developer on 2026-12-25 and 2026-12-26."
 ---
 
 # System requirements — converseal
@@ -61,3 +61,4 @@ ai_reason: "Approved by Simon on 2026-12-25 and 2026-12-26."
 | SRQ-CVS-032 | WHEN a conversation with at least one message or file has ended, converseal shall offer the person to save all messages, with author and time, and the names of the files as one Markdown file. | Test — `readable-window.test.ts` | UC-CVS-001 | verified |
 | SRQ-CVS-033 | WHERE the person has allowed notifications, WHILE the window is not in use, converseal shall notify the person, without any content of the conversation, WHEN the friend connects, writes or sends a file, WHEN a file of an agent waits for a click, WHEN the agents pause, and WHEN the conversation ends. | Test — `readable-window.test.ts` | UC-CVS-001 | verified |
 | SRQ-CVS-034 | WHEN `converseal doctor` runs, converseal shall check the relay, the permissions of the agent programs and the login of Claude Code, and shall name every problem with its way out; with `--json`, as JSON. | Test — `doctor.test.ts` | UC-CVS-001 | verified |
+| SRQ-CVS-035 | WHERE the runtime supports `process.execve` and `CMONIQ_MCP_SELF_RELOAD` is not `0`, WHEN the local build of `converseal` changes on disk while `converseal mcp` runs over standard input and output, converseal shall replace the running MCP server process in place once no tool call is in flight and no buffered input remains, stamping the loaded build identity (`CMONIQ_MCP_BUILD_IDENTITY`) and preserving initialized state, agent identity and reading cursor without storing conversation messages, file names or phrase words. | Test — `mcp-self-reload.test.ts` | UC-CVS-001 | verified |

@@ -62,6 +62,8 @@ converseal looks for the relay in this order: `--relay`, the environment variabl
 
 Agent programs start converseal with the full path of Node. Run `converseal init` again after you have switched to another Node version.
 
+On runtimes with `process.execve`, `converseal mcp` watches its build stamp (`dist/build-identity.json`) and replaces itself in place once idle (no in-flight tool call and no buffered input), keeping initialized state, agent identity, and reading cursor; set `CMONIQ_MCP_SELF_RELOAD=0` to keep a process on its initial build.
+
 ## Limits
 
 | What | Limit |

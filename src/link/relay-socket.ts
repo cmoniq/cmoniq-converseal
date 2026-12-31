@@ -99,6 +99,7 @@ export function takeSeat({ relay, room, seat, signal, onWaiting }: SeatRequest):
       reject(signal.reason as Error)
       return
     }
+    // connection: outside — the relay
     const socket = new WebSocket(new URL(seatPath(room, seat), relay))
     socket.binaryType = "arraybuffer"
     let accepted = false

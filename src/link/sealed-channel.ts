@@ -30,6 +30,7 @@ const FINISH_WITHIN_MS = 2_000
 
 function startTls(socket: RelaySocket, seat: Seat, key: Buffer): tls.TLSSocket {
   if (seat === "guest") {
+    // connection: outside — the converseal of the other person, through the relay
     return tls.connect({
       ...TLS_CHOICE,
       socket,

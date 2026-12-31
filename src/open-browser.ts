@@ -53,6 +53,7 @@ export function runFirstThatWorks([next, ...rest]: readonly BrowserCommand[], en
   if (!next) return
   const [program, ...args] = next
   const startedAt = Date.now()
+  // connection: outside — the browser
   const browser = spawn(program, args, { detached: true, stdio: "ignore", env })
   browser.on("error", () => runFirstThatWorks(rest, env))
   browser.on("exit", (code) => {

@@ -218,6 +218,7 @@ class Page {
     window.addEventListener("pagehide", () => this.client.sayGoodbye())
     // The browser may bring a page back from its memory. Its connection is gone then.
     window.addEventListener("pageshow", ({ persisted }) => {
+      // ajax-reload-allow: bfcache-restore — reconnects dropped SSE window after browser history restore
       if (persisted) location.reload()
     })
   }
