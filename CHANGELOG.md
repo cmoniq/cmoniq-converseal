@@ -2,6 +2,12 @@
 
 All notable changes to `@cmoniq/cmoniq-converseal` are documented in this file.
 
+## 0.5.1 - 2027-01-01
+
+### Fixed
+
+- `converseal uninstall` now succeeds cleanly even when `converseal init` was never run or `converseal uninstall` is run more than once, while leaving any user-defined MCP servers untouched.
+
 ## 0.5.0 - 2027-01-01
 
 ### Added

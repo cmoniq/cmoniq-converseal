@@ -482,7 +482,6 @@
   box-shadow: var(--shadow-button);
   transition:
     background var(--duration-fast) ease,
-    border-color var(--duration-fast) ease,
     transform var(--duration-fast) ease,
     box-shadow var(--duration-fast) ease;
 }
@@ -507,10 +506,6 @@
   transform: translateY(1px);
 }
 .lc-brand-switcher-trigger:disabled {
-  padding: 0;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
   cursor: default;
   opacity: 1;
 }
@@ -523,7 +518,6 @@
   border-inline-start: 1px solid var(--border-strong);
   color: var(--text-secondary);
 }
-.lc-brand-switcher-trigger:disabled .lc-brand-switcher-cue { display: none; }
 .lc-brand-switcher-caret {
   display: block;
   flex: 0 0 auto;
@@ -533,7 +527,7 @@
 }
 .lc-brand-switcher-trigger[aria-expanded="true"] .lc-brand-switcher-caret {
   transform: rotate(180deg);
-  color: var(--accent-primary);
+  color: var(--text-primary);
 }
 /* Live-Dot Pill (Option B): inked cardstock pill with green live dot matching popover rows */
 .lc-brand-switcher-cue > .lc-count {
@@ -548,12 +542,10 @@
   font-variant-numeric: tabular-nums;
   box-shadow: var(--shadow-sm);
   transition:
-    border-color var(--duration-fast) ease,
     background var(--duration-fast) ease,
     color var(--duration-fast) ease,
     box-shadow var(--duration-fast) ease;
 }
-.lc-brand-switcher-cue > .lc-count[hidden] { display: none; }
 .lc-brand-switcher-cue > .lc-count::before {
   content: "";
   flex: none;
@@ -566,9 +558,9 @@
   background: var(--surface-reading);
 }
 .lc-brand-switcher-trigger[aria-expanded="true"]:not(:disabled) .lc-brand-switcher-cue > .lc-count {
-  border-color: var(--accent-primary);
+  border-color: var(--ink-contour);
   background: var(--surface-reading);
-  color: var(--accent-primary);
+  color: var(--text-primary);
   box-shadow: none;
 }
 .lc-brand-switcher-popover {
@@ -617,19 +609,19 @@
 }
 
 @container topbar (max-width: 520px) {
-  .lc-brand-switcher-trigger:not(:disabled) { padding: 2px 6px 2px 4px; gap: var(--space-1); }
+  .lc-brand-switcher-trigger { padding: 2px 6px 2px 4px; gap: var(--space-1); }
   .lc-brand-switcher-trigger .lc-brand-lockup-img { block-size: 26px; }
   .lc-brand-switcher-trigger .lc-lockup { --lc-size: 22px; --lc-gap: 6px; }
   .lc-brand-switcher-cue { padding-inline-start: var(--space-1); }
   .lc-brand-switcher-cue > .lc-count { min-inline-size: 22px; block-size: 22px; padding-inline: 6px; }
 }
-[data-embed="pane"] .lc-brand-switcher-trigger:not(:disabled) { padding: 2px 6px 2px 4px; gap: var(--space-1); }
+[data-embed="pane"] .lc-brand-switcher-trigger { padding: 2px 6px 2px 4px; gap: var(--space-1); }
 [data-embed="pane"] .lc-brand-switcher-trigger .lc-brand-lockup-img { block-size: 26px; }
 [data-embed="pane"] .lc-brand-switcher-trigger .lc-lockup { --lc-size: 22px; --lc-gap: 6px; }
 [data-embed="pane"] .lc-brand-switcher-cue { padding-inline-start: var(--space-1); }
 [data-embed="pane"] .lc-brand-switcher-cue > .lc-count { min-inline-size: 22px; block-size: 22px; padding-inline: 6px; }
 @media (pointer: coarse) {
-  .lc-brand-switcher-trigger:not(:disabled) { min-block-size: 44px; min-inline-size: 44px; }
+  .lc-brand-switcher-trigger { min-block-size: 44px; min-inline-size: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lc-brand-switcher-trigger,
@@ -1648,10 +1640,11 @@
   font-weight: 700;
   letter-spacing: 0.035em;
   cursor: pointer;
-  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease, transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
 }
-.lc-overlay-chip:is(:hover, [aria-expanded="true"]) { border-style: solid; border-color: var(--accent-border); background: var(--surface-ohp-glass); color: var(--text-primary); }
-.lc-overlay-chip:active { background: var(--surface-panel); }
+.lc-overlay-chip:hover { border-style: solid; border-color: var(--ink-contour); background: var(--surface-ohp-glass); color: var(--text-primary); }
+.lc-overlay-chip[aria-expanded="true"] { border-style: solid; border-color: var(--ink-contour); background: var(--surface-ohp-glass); color: var(--text-primary); box-shadow: var(--shadow-pressed); transform: translateY(1px); }
+.lc-overlay-chip:active { background: var(--surface-panel); transform: translateY(1px); box-shadow: none; }
 .lc-overlay-chip > .lc-icon { color: var(--accent-primary); }
 
 /* lc-tooltip: the exact values of what the pointer or the focus is on. The value leads, its name follows. */

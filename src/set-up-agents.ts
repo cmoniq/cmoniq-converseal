@@ -1,5 +1,5 @@
 import { cmoniqToolsPath, readCmoniqToolEntry, removeCmoniqToolEntry, upsertCmoniqToolEntry, type CmoniqMcpServer } from "@cmoniq/cmoniq-config"
-import { allowToolPermissions, desiredMcpServersForIde, detectInstalledIdes, openCodeMcpEntry, runMcpCli, withdrawToolPermissions } from "@cmoniq/cmoniq-ide-adapter"
+import { allowToolPermissions, desiredMcpServersForIde, detectInstalledIdes, openCodeMcpEntry, readOwnedMcpServers, runMcpCli, withdrawToolPermissions } from "@cmoniq/cmoniq-ide-adapter"
 import { AGENT_TOOLS } from "./agents/agent-tools.js"
 import { Refusal } from "./refusal.js"
 
@@ -65,9 +65,14 @@ export function setUpAgents({ env, print, cliPath, packageName }: SetUpOptions):
 /** Take the tools of converseal out of every agent program again. */
 export function removeFromAgents({ env, print, packageName }: Omit<SetUpOptions, "cliPath">): number {
   withdrawToolPermissions(TOOL, detectInstalledIdes(env), env)
-  const code = runMcpCli(["unwire", "--tool", TOOL], env)
-  if (code !== 0) return code
-  removeCmoniqToolEntry(cmoniqToolsPath(env), TOOL)
+  const registry = cmoniqToolsPath(env)
+  const hasDeclaredServer = readCmoniqToolEntry(registry, TOOL)?.mcpServer !== undefined
+  const isOwnedByAdapter = readOwnedMcpServers(env).includes(TOOL)
+  if (hasDeclaredServer || isOwnedByAdapter) {
+    const code = runMcpCli(["unwire", "--tool", TOOL], env)
+    if (code !== 0) return code
+  }
+  removeCmoniqToolEntry(registry, TOOL)
   print(`converseal is no longer offered to your agents. To remove the program: npm uninstall --global ${packageName}`)
   return 0
 }

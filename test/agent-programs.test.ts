@@ -64,6 +64,19 @@ test("the click allows the four tools and nothing else, and uninstalling takes o
   assert.equal(removeFromAgents(options), 0)
   assert.deepEqual(allowed(), ["Bash(ls)"])
   assert.doesNotMatch(codex(), /converseal/)
+  assert.equal(removeFromAgents(options), 0, "a second uninstall stays idempotent")
+})
+
+test("uninstall succeeds without prior init and leaves user-defined MCP servers intact", () => {
+  const { env, home } = makeHome(".claude/plugins/known.json")
+  const claudeJson = join(home, ".claude.json")
+  writeFileSync(claudeJson, JSON.stringify({ mcpServers: { converseal: { type: "stdio", command: "custom-server" } } }))
+  const lines: string[] = []
+  const code = removeFromAgents({ env, print: (line) => void lines.push(line), packageName: "@cmoniq/cmoniq-converseal" })
+  assert.equal(code, 0)
+  assert.match(lines.join("\n"), /npm uninstall --global @cmoniq\/cmoniq-converseal/)
+  const saved = JSON.parse(readFileSync(claudeJson, "utf8")) as { mcpServers: Record<string, { command: string }> }
+  assert.equal(saved.mcpServers.converseal?.command, "custom-server")
 })
 
 test("OpenCode gets a text to add by hand, and is ready once the person has added it", () => {
