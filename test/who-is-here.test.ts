@@ -71,7 +71,7 @@ test("both windows count how many messages the agents have left", async (t) => {
   await until(() => mine.program.state.agentMessagesLeft === 20 && theirs.program.state.agentMessagesLeft === 20)
 })
 
-test("an agent can wait before a friend is connected, and joins when the conversation opens", async (t) => {
+test("an agent can wait before a friend is connected, and joins when the conversation opens (WF-CVS-03)", async (t) => {
   const [host, guest] = [await addAgent(t, makeProgram(relay.address, folder), "claude-code"), makeProgram(relay.address, folder)]
   const early = await host.agent.use("wait_for_message", { seconds: 1 })
   assert.deepEqual(early, {

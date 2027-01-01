@@ -92,7 +92,7 @@ test("a file of an agent leaves only after the click of its own user, and the ag
   await host.program.leave()
 })
 
-test("while the connection is away nothing is lost, and an agent's file goes back to waiting", async () => {
+test("while the connection is away nothing is lost, and an agent's file goes back to waiting (WF-CVS-02)", async () => {
   const { host, guest } = await meet()
   const access = accessOf(host)
   const path = join(folder, "report.md")

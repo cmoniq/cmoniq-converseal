@@ -12,7 +12,7 @@ const FAKE_CLAUDE = fileURLToPath(new URL("../../test/fake-claude.mjs", import.m
 
 const room = openRoom()
 
-test("the invitation tells the friend everything, and pasted anywhere it fills in the six words", options, async (t) => {
+test("the invitation tells the friend everything, and pasted anywhere it fills in the six words (WF-CVS-01)", options, async (t) => {
   const [me, friend] = await Promise.all([sitDown(t, room, "claude-code"), sitDown(t, room, "codex")])
   await me.page.getByRole("button", { name: "Invite a friend" }).click()
   await me.page.getByRole("button", { name: "Copy the invitation" }).click()

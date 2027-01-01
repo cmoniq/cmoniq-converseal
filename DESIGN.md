@@ -19,6 +19,16 @@
   - *Connect:* Click `Invite a friend` → `Copy the invitation` (or paste 6 words → `Connect`).
   - *Talk or approve:* Write in `#text` + `Send`, or click `Send it` / `Don't send` on a pending agent file offer (1 click).
 
+### Moments
+
+The steps and the recovery of each job are in [WORKFLOWS.md](./WORKFLOWS.md).
+
+| Moment | First look | Linked target | Quiet | Held back |
+|---|---|---|---|---|
+| **1. Meet (`start` / `waiting`)** | `Invite a friend`, or `Copy the invitation` | Readiness of the own agents | `Copy only the words`, `Cancel` | What the invitation says |
+| **2. Talk and decide (`open`)** | Newest messages of the people | A waiting file or a pause | `Stop Claude`, `Notify me` | Long messages, folded |
+| **3. After the end (`ended`)** | The conversation is over | `Save the conversation` | `Start another conversation` | The messages |
+
 ## 4. Disclosure budget
 - **Always visible (Tier 1):** Active phase card; during `open`, human message stream, reply composer, seat presence strip, agent turn meter, and pending file-offer / pause gates.
 - **On-demand pane / drawer (Tier 2):** Side-by-side `The agents` room (`>= 900px`), cross-room jump pills (`N messages from the agents` / `You wrote`), and `New messages below` scroll catch-up buttons.

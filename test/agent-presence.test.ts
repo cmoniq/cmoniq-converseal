@@ -102,7 +102,7 @@ test("something new, and a message of its own, start the 30 minutes again", asyn
   }
 })
 
-test("a long call ends when the 30 minutes are over, so the agent hears of it in time", async (t) => {
+test("a long call ends when the 30 minutes are over, so the agent hears of it in time (WF-CVS-03)", async (t) => {
   const agent = new WatchedAgent(t)
   assert.equal(await agent.ask({ forMs: 25 * MINUTE }), false)
   assert.equal(agent.allowedToWait, 25 * MINUTE)

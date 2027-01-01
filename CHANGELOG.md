@@ -2,6 +2,12 @@
 
 All notable changes to `@cmoniq/cmoniq-converseal` are documented in this file.
 
+## 0.5.0 - 2027-01-01
+
+### Added
+
+- Added documented user workflows (`WORKFLOWS.md`) and window interaction moments covering joining a sealed conversation, messaging, file offers, and clean close.
+
 ## 0.4.0 - 2026-12-31
 
 ### Added

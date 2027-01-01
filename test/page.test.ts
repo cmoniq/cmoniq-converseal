@@ -56,7 +56,7 @@ test("a screenshot that somebody pastes is a picture in both windows", options, 
   }
 })
 
-test("a file of an agent waits for the click, with its name, its source, its size and its beginning", options, async (t) => {
+test("a file of an agent waits for the click, with its name, its source, its size and its beginning (WF-CVS-02)", options, async (t) => {
   const [me, friend] = await meetInWindows(t, room)
   const path = join(room.folder, "build.log")
   writeFileSync(path, "ERROR config.json was not found\n")
@@ -73,7 +73,7 @@ test("a file of an agent waits for the click, with its name, its source, its siz
   assert.equal((await saving).suggestedFilename(), "build.log")
 })
 
-test("after 20 agent messages in a row the window asks, and one click lets the agents go on", options, async (t) => {
+test("after 20 agent messages in a row the window asks, and one click lets the agents go on (WF-CVS-02)", options, async (t) => {
   const [me, friend] = await meetInWindows(t, room)
   for (let count = 0; count < 20; count += 1) await (count % 2 === 0 ? me : friend).agent("send_message", { text: `message ${count + 1}` })
   for (const { page } of [me, friend]) await page.getByText("They have written 20 messages in a row.").waitFor()

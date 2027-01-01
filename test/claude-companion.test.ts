@@ -128,7 +128,7 @@ test("an agent of the person that is there already keeps Claude Code away", asyn
   assert.equal(stateOf(me).companion.name, "off")
 })
 
-test("a click sends Claude Code away, and the conversation stays open", async (t) => {
+test("a click sends Claude Code away, and the conversation stays open (WF-CVS-02)", async (t) => {
   const [me, friend] = await Promise.all([sitDown(t), sitDown(t)])
   await connect(me, friend)
   await until(() => me.starts().length === 1 && friend.starts().length === 1)

@@ -80,7 +80,7 @@ test("after 20 agent messages in a row the agents wait until a person agrees", a
   await mine.agent.use("send_message", { text: "one more" })
 })
 
-test("a file of an agent is only an offer: its own user decides, and the agent hears how", async (t) => {
+test("a file of an agent is only an offer: its own user decides, and the agent hears how (WF-CVS-03)", async (t) => {
   const { mine, theirs } = await meetWithAgents(t, relay.address, folder)
   const path = join(folder, "agent.log")
   writeFileSync(path, "line one")

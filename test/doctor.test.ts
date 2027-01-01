@@ -39,7 +39,7 @@ test("doctor says that everything is ready", async () => {
   assert.equal(code, 0)
 })
 
-test("doctor names every problem with a way out that works in a terminal", async () => {
+test("doctor names every problem with a way out that works in a terminal (WF-CVS-01)", async () => {
   const { code, text } = await examine(NOBODY, { name: "Codex", state: "not-set-up" }, "logged-out", false)
   assert.equal(code, 1)
   assert.match(text, /PROBLEM {2}Relay: The relay 127\.0\.0\.1:9 doesn't answer\.\n +Way out: Check your internet connection\./)

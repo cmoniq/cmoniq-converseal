@@ -59,7 +59,7 @@ test("a long message shows its beginning, and a click shows all of it", options,
   assert.ok((await height()) <= 300)
 })
 
-test("the end needs a second click, and afterwards both can save the messages until they go on", options, async (t) => {
+test("the end needs a second click, and afterwards both can save the messages until they go on (WF-CVS-04)", options, async (t) => {
   const [me, friend] = await meetInWindows(t, room)
   await me.agent("send_message", { text: "It is **config.json**." })
   await friend.page.locator("input[type=file]").setInputFiles({ name: "build.log", mimeType: "text/plain", buffer: Buffer.from("secret content") })
