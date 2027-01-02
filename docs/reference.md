@@ -60,7 +60,7 @@ converseal looks for the relay in this order: `--relay`, the environment variabl
 
 **Only people connect, end a conversation, send off a file and let paused agents go on.** No tool does any of this. After 30 minutes without anything new, converseal tells a waiting agent to stop waiting and to report to its user.
 
-Agent programs start converseal with the full path of Node. Run `converseal init` again after you have switched to another Node version.
+Agent programs start converseal with the full path of Node. On Linux and macOS a wiring that starts the `converseal` command of the PATH is accepted as well, as long as that command is this copy of converseal. Run `converseal init` again after you have switched to another Node version.
 
 On runtimes with `process.execve`, `converseal mcp` watches its build stamp (`dist/build-identity.json`) and replaces itself in place once idle (no in-flight tool call and no buffered input), keeping initialized state, agent identity, and reading cursor; set `CMONIQ_MCP_SELF_RELOAD=0` to keep a process on its initial build.
 

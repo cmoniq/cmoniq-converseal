@@ -2,6 +2,16 @@
 
 All notable changes to `@cmoniq/cmoniq-converseal` are documented in this file.
 
+## 0.5.2 - 2027-01-02
+
+### Changed
+
+- Synced shared secondary-zone and compact-disclosure design tokens across the window stylesheets.
+
+### Documentation
+
+- Clarified in `docs/reference.md` that on Linux and macOS, agent MCP wiring also accepts a `PATH`-resolved `converseal` command when it resolves to the active installation.
+
 ## 0.5.1 - 2027-01-01
 
 ### Fixed
@@ -23,12 +33,6 @@ All notable changes to `@cmoniq/cmoniq-converseal` are documented in this file.
 ### Documentation
 
 - Document `converseal mcp` self-reload in the reference docs.
-
-## Unreleased
-
-### Added
-
-- Self-reload `converseal mcp` in place via `process.execve` when its local build changes while idle, stamping `CMONIQ_MCP_BUILD_IDENTITY` and preserving initialized state, agent identity, and reading cursor (`CMONIQ_MCP_SELF_RELOAD=0` opts out).
 
 ## 0.3.1 - 2026-12-30
 
